@@ -78,7 +78,15 @@ Get-Content s06-index-check.sql | mysql -h 127.0.0.1 -u lab_asset -p lab_asset_d
 
 ### 2) 后端
 
-复制 `application-local.properties.example` 为 `application-local.properties`，填上你自己的数据库口令（**该文件已在 `.gitignore` 中，不要提交**）。
+示例文件在 `src/main/resources/` 下，**目标必须放在 `backend/` 根目录**（jar 运时以它作为当前目录读这个文件）；放进 `src/main/resources/` 会在打包时被写进 jar，口令就跟着 jar 走了，而且改不动。
+
+```powershell
+cd backend
+copy src\main\resources\application-local.properties.example application-local.properties
+# 然后编辑 application-local.properties，填你自己库的口令
+```
+
+该文件已在 `.gitignore` 中，不要提交。
 
 ```powershell
 cd backend
