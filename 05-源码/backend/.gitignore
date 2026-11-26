@@ -1,0 +1,25 @@
+# 构建产物
+target/
+!target/.gitkeep
+
+# 本地私有配置（含真实数据库凭据，禁止提交）
+application-local.properties
+application-local.yml
+
+# 日志与临时文件
+*.log
+logs/
+hs_err_pid*
+replay_pid*
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+
+# 系统
+.DS_Store
+Thumbs.db

@@ -1,0 +1,212 @@
+{
+  "generatedFrom": "五类设计/05-API接口设计/api-index.json#idempotencyRequired",
+  "retentionHours": 24,
+  "defaultPolicy": "REQUIRED_WHEN_LISTED",
+  "routes": [
+    {
+      "id": "API-009",
+      "method": "POST",
+      "path": "/users"
+    },
+    {
+      "id": "API-011",
+      "method": "PUT",
+      "path": "/users/{userId}"
+    },
+    {
+      "id": "API-012",
+      "method": "DELETE",
+      "path": "/users/{userId}"
+    },
+    {
+      "id": "API-013",
+      "method": "PUT",
+      "path": "/users/{userId}/status"
+    },
+    {
+      "id": "API-014",
+      "method": "PUT",
+      "path": "/users/{userId}/assignment"
+    },
+    {
+      "id": "API-015",
+      "method": "POST",
+      "path": "/users/{userId}/reset-password"
+    },
+    {
+      "id": "API-018",
+      "method": "POST",
+      "path": "/labs"
+    },
+    {
+      "id": "API-020",
+      "method": "PUT",
+      "path": "/labs/{labId}"
+    },
+    {
+      "id": "API-021",
+      "method": "PUT",
+      "path": "/labs/{labId}/status"
+    },
+    {
+      "id": "API-022",
+      "method": "DELETE",
+      "path": "/labs/{labId}"
+    },
+    {
+      "id": "API-025",
+      "method": "POST",
+      "path": "/device-categories"
+    },
+    {
+      "id": "API-027",
+      "method": "PUT",
+      "path": "/device-categories/{id}"
+    },
+    {
+      "id": "API-028",
+      "method": "PUT",
+      "path": "/device-categories/{id}/status"
+    },
+    {
+      "id": "API-029",
+      "method": "DELETE",
+      "path": "/device-categories/{id}"
+    },
+    {
+      "id": "API-032",
+      "method": "POST",
+      "path": "/consumable-categories"
+    },
+    {
+      "id": "API-034",
+      "method": "PUT",
+      "path": "/consumable-categories/{id}"
+    },
+    {
+      "id": "API-035",
+      "method": "PUT",
+      "path": "/consumable-categories/{id}/status"
+    },
+    {
+      "id": "API-036",
+      "method": "DELETE",
+      "path": "/consumable-categories/{id}"
+    },
+    {
+      "id": "API-039",
+      "method": "POST",
+      "path": "/device-models"
+    },
+    {
+      "id": "API-041",
+      "method": "PUT",
+      "path": "/device-models/{id}"
+    },
+    {
+      "id": "API-042",
+      "method": "PUT",
+      "path": "/device-models/{id}/status"
+    },
+    {
+      "id": "API-043",
+      "method": "DELETE",
+      "path": "/device-models/{id}"
+    },
+    {
+      "id": "API-045",
+      "method": "POST",
+      "path": "/devices"
+    },
+    {
+      "id": "API-047",
+      "method": "PUT",
+      "path": "/devices/{deviceId}"
+    },
+    {
+      "id": "API-048",
+      "method": "DELETE",
+      "path": "/devices/{deviceId}"
+    },
+    {
+      "id": "API-050",
+      "method": "POST",
+      "path": "/device-applications"
+    },
+    {
+      "id": "API-052",
+      "method": "POST",
+      "path": "/device-applications/{applyId}/review"
+    },
+    {
+      "id": "API-053",
+      "method": "POST",
+      "path": "/device-applications/{applyId}/lend"
+    },
+    {
+      "id": "API-058",
+      "method": "POST",
+      "path": "/device-returns"
+    },
+    {
+      "id": "API-060",
+      "method": "POST",
+      "path": "/device-returns/{returnId}/confirm"
+    },
+    {
+      "id": "API-062",
+      "method": "POST",
+      "path": "/repair-reports"
+    },
+    {
+      "id": "API-064",
+      "method": "POST",
+      "path": "/repair-reports/{reportId}/processing"
+    },
+    {
+      "id": "API-065",
+      "method": "POST",
+      "path": "/repair-reports/{reportId}/result"
+    },
+    {
+      "id": "API-069",
+      "method": "POST",
+      "path": "/consumables"
+    },
+    {
+      "id": "API-071",
+      "method": "PUT",
+      "path": "/consumables/{consumableId}"
+    },
+    {
+      "id": "API-072",
+      "method": "DELETE",
+      "path": "/consumables/{consumableId}"
+    },
+    {
+      "id": "API-074",
+      "method": "POST",
+      "path": "/inbound-orders"
+    },
+    {
+      "id": "API-077",
+      "method": "POST",
+      "path": "/consumable-applications"
+    },
+    {
+      "id": "API-079",
+      "method": "POST",
+      "path": "/consumable-applications/{applyId}/review"
+    },
+    {
+      "id": "API-080",
+      "method": "POST",
+      "path": "/consumable-applications/{applyId}/issue"
+    },
+    {
+      "id": "API-087",
+      "method": "PUT",
+      "path": "/ledger-entries/{entryId}"
+    }
+  ]
+}

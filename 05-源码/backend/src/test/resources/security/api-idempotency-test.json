@@ -1,0 +1,11 @@
+{
+  "defaultPolicy": "REQUIRED_WHEN_LISTED",
+  "retentionHours": 24,
+  "routes": [
+    {
+      "id": "TEST-ECHO",
+      "method": "POST",
+      "path": "/test/echo"
+    }
+  ]
+}

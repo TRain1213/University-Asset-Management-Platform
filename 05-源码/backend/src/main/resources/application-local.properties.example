@@ -1,0 +1,5 @@
+# 复制为 application-local.properties 后填真实值，本文件不提交仓库。
+# 启动时加 --spring.profiles.active=local，或用环境变量 DB_URL / DB_USER / DB_PASSWORD。
+spring.datasource.url=jdbc:mysql://127.0.0.1:3306/lab_asset_dev?connectTimeout=2000&socketTimeout=3000&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=Asia/Shanghai&characterEncoding=utf8
+spring.datasource.username=<在此填专用账号>
+spring.datasource.password=<在此填密码>

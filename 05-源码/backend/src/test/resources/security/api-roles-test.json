@@ -1,0 +1,33 @@
+{
+  "defaultPolicy": "DENY",
+  "rules": [
+    {
+      "id": "TEST-ECHO",
+      "method": "POST",
+      "path": "/test/echo",
+      "roles": [
+        "USER",
+        "ASSET_ADMIN",
+        "SYSTEM_ADMIN"
+      ]
+    },
+    {
+      "id": "API-001",
+      "method": "POST",
+      "path": "/auth/login",
+      "roles": [
+        "PUBLIC"
+      ]
+    },
+    {
+      "id": "API-004",
+      "method": "GET",
+      "path": "/auth/me",
+      "roles": [
+        "USER",
+        "ASSET_ADMIN",
+        "SYSTEM_ADMIN"
+      ]
+    }
+  ]
+}
