@@ -1,12 +1,12 @@
 <script setup>
 import { computed, onMounted, ref, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { ensureSession, session } from '../stores/session'
 import { buildNavGroups } from '../utils/navMenu'
 
 // 全局左侧导航：所有业务页面共用，路由切换时它不动。
 const route = useRoute()
-const router = useRouter()
+
 
 const role = computed(() => (session.user && session.user.role) || '')
 const roleLabel = computed(() =>
@@ -23,29 +23,17 @@ const homePath = computed(() =>
 )
 const allGroups = computed(() => buildNavGroups(role.value, homePath.value))
 
-const openKeys = ref([])
+const closedKeys = ref([])
 
 function ownerKeyOf(path) {
   const owner = allGroups.value.find((group) => group.items.some((item) => path === item.to || path.startsWith(item.to + '/')))
   return owner && owner.key
 }
 
-watch(
-  () => route.path,
-  (path) => {
-    const key = ownerKeyOf(path)
-    if (key && !openKeys.value.includes(key)) openKeys.value = [...openKeys.value, key]
-  },
-  { immediate: true },
-)
-
-watch(role, (value) => {
-  if (!value) return
-  const key = ownerKeyOf(route.path)
-  if (key && !openKeys.value.includes(key)) openKeys.value = [...openKeys.value, key]
-})
-
-const closedKeys = ref([])
+watch([() => route.path, role], ([path]) => {
+  const key = ownerKeyOf(path)
+  if (key) closedKeys.value = closedKeys.value.filter(k => k !== key)
+}, { immediate: true })
 
 function toggleGroup(key) {
   closedKeys.value = closedKeys.value.includes(key)
@@ -61,17 +49,13 @@ function isActive(to) {
   return route.path === to || route.path.startsWith(to + '/')
 }
 
-function goAddLab() {
-  router.push({ path: '/labs', query: { create: String(Date.now()) } })
-}
-
 onMounted(() => {
   ensureSession().catch(() => {})
 })
 </script>
 
 <template>
-  <aside class="rail">
+  <aside class="rail" id="app-navigation" aria-label="主导航">
     <div class="rail__brand">
       <div class="rail__logo" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -86,7 +70,7 @@ onMounted(() => {
     </div>
 
     <nav class="rail__nav">
-      <router-link class="nav-item nav-item--home" :class="{ 'is-active': route.path === '/' }" to="/" data-test="to-overview">
+      <router-link class="nav-item nav-item--home" :class="{ 'is-active': route.path === '/' || route.path === homePath }" :to="homePath" data-test="to-overview">
         <span class="nav-item__left">
           <svg class="nav-item__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M2.5 7 8 2.5 13.5 7v6a.5.5 0 0 1-.5.5H10V10H6v3.5H3a.5.5 0 0 1-.5-.5V7Z" />
@@ -101,7 +85,7 @@ onMounted(() => {
           class="nav-item nav-item--group"
           :class="{ 'is-open': isOpen(group.key), 'is-active': group.items.some((i) => isActive(i.to)) }"
           :data-test="'group-' + group.key"
-          @click="toggleGroup(group.key)"
+          :aria-expanded="isOpen(group.key)" @click="toggleGroup(group.key)"
         >
           <span class="nav-item__left">
             <svg class="nav-item__icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -413,85 +397,6 @@ onMounted(() => {
   text-overflow: ellipsis;
 }
 
-.rail__foot {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-  border-top: 1px solid var(--line);
-  background: var(--surface-alt);
-}
-
-.rail__user {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.rail__avatar {
-  display: grid;
-  place-items: center;
-  width: 30px;
-  height: 30px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  border: 1px solid var(--accent-border);
-  color: var(--accent);
-  font-size: 12px;
-  font-weight: 700;
-  flex: 0 0 30px;
-}
-
-.rail__user-meta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
-.rail__username {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rail__link {
-  font-size: 11.5px;
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.rail__link:hover {
-  text-decoration: underline;
-}
-
-.rail__add-lab {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  width: 100%;
-  height: 36px;
-  padding: 0 12px;
-  border: 1px solid var(--accent);
-  border-radius: var(--radius-sm);
-  background: var(--accent);
-  color: #ffffff;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  font-family: inherit;
-  transition: background-color 0.14s ease, border-color 0.14s ease;
-}
-
-.rail__add-lab:hover {
-  background: var(--accent-hover);
-  border-color: var(--accent-hover);
-}
-
-/* ---- 质感优化：层级与激活锚点 ---- */
 .rail__logo {
   box-shadow: none;
 }
@@ -524,6 +429,7 @@ onMounted(() => {
 }
 
 .nav-item--home {
+  flex-shrink: 0;
   margin-bottom: 6px;
 }
 

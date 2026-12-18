@@ -1,4 +1,4 @@
-// 统计接口（S39 设备分布 / S40 首页汇总与领用统计）。下钻不另开接口：
+// 统计接口。下钻不另开接口：
 // 设备走 /devices 的筛选，耗材领用走 /stock-issue-orders 的 consumableId 过滤。
 import { request } from './http'
 

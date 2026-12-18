@@ -1,22 +1,16 @@
 <template>
   <div class="auth">
     <div class="auth__card">
-      <p class="auth__brand">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 3h6M10 3v5.4L5.2 17a2 2 0 0 0 1.7 3h10.2a2 2 0 0 0 1.7-3L14 8.4V3" />
-          <path d="M7.5 14h9" />
-        </svg>
-        <span>实验室资产管控平台</span>
-      </p>
-      <p class="auth__note">注册后只能登录为使用人员；资产管理员与系统管理员由后台分配</p>
-      <h1 class="auth__title">注册</h1>
+      <AuthBrand />
+      <h1 class="auth__title">注册使用人员账号</h1>
+      <p class="auth__note">如需管理员权限，请联系系统管理员。</p>
       <form class="auth__form" @submit.prevent="submit">
         <label class="auth__field">
           <span class="auth__label">登录名（3—64 位，字母或数字开头）</span>
           <input v-model.trim="form.username" class="auth__input" data-test="reg-username" autocomplete="username" />
         </label>
         <label class="auth__field">
-          <span class="auth__label">口令（6—32 位）</span>
+          <span class="auth__label">密码（6—32 位）</span>
           <input v-model="form.password" class="auth__input" data-test="reg-password" type="password" autocomplete="new-password" />
         </label>
         <label class="auth__field">
@@ -44,6 +38,8 @@
 </template>
 
 <script setup>
+import AuthBrand from '../components/AuthBrand.vue'
+import { describeError } from '../api/errors'
 import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { register } from '../api/auth'
@@ -69,99 +65,11 @@ async function submit() {
     done.value = true
     setTimeout(() => router.push('/login'), 900)
   } catch (error) {
-    errorText.value = error.message || '注册失败'
-    errorCode.value = error.code || ''
+    errorText.value = describeError(error).message
+    errorCode.value = ''
     requestId.value = error.requestId || ''
   } finally {
     submitting.value = false
   }
 }
 </script>
-
-<style scoped>
-
-/* ---- 与登录页统一的卡片 / 输入框 / 按钮 ---- */
-.auth__card {
-  padding: 36px 36px 30px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.auth__brand {
-  margin: 0;
-  gap: 8px;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.auth__note {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.auth__title {
-  margin: 28px 0 20px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.auth__form {
-  gap: 16px;
-}
-
-.auth__field {
-  gap: 6px;
-}
-
-.auth__label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.auth__input {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-size: 14px;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.auth__input:hover {
-  border-color: #94a3b8;
-}
-
-.auth__input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.auth__submit {
-  height: 40px;
-  margin-top: 6px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-.auth__submit:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.auth__switch {
-  margin: 4px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  font-size: 12.5px;
-}
-</style>

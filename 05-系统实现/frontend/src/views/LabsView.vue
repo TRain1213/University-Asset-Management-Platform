@@ -38,6 +38,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="lab-table">
         <thead>
           <tr>
@@ -81,6 +82,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="lab" @change="reload" />
     </main>
@@ -122,6 +124,7 @@
 </template>
 
 <script setup>
+import { errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createLab, listLabs, removeLab, setLabStatus, updateLab } from '../api/labs'
@@ -266,8 +269,8 @@ async function submitDialog() {
     dialog.value = null
     await reload(page.value)
   } catch (error) {
-    dialogError.value = error.message || '提交失败'
-    dialogCode.value = error.code || ''
+    dialogError.value = errorTextOf(error)
+    dialogCode.value = ''
   } finally {
     submitting.value = false
   }

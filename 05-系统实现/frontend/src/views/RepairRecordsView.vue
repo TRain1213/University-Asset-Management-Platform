@@ -15,10 +15,7 @@
         </label>
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           结果
@@ -40,6 +37,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="record-table">
         <thead>
           <tr>
@@ -80,6 +78,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" test-prefix="record" @change="reload" />
     </div>
@@ -274,7 +273,7 @@ async function submitForm() {
     await reload(1)
     actionText.value = form.result === 'REPAIRED'
       ? '已登记已修复，设备维修限制已解除'
-      : '已登记未修复，设备仍受限，本期不能再次报修'
+      : '未修复结案，设备暂停借用，暂不支持再次报修'
   } catch (error) {
     fail(error)
     formError.value = errorText.value + (errorCode.value ? ' · ' + errorCode.value : '')

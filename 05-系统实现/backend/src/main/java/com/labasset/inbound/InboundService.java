@@ -86,7 +86,7 @@ public class InboundService {
         if (keyword != null && keyword.length() > 100) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "关键词最多 100 个字符");
         }
-        Long labId = (query.labId() == null || query.labId().isBlank()) ? null : parseId(query.labId(), "labId");
+        Long labId = Ids.optionalCompactPositiveId(query.labId(), "labId");
         Long scopeLabId = null;
         long total = readMapper.countSearch(scopeLabId, labId, keyword);
         long offset = (long) (safePage - 1) * safeSize;
@@ -106,7 +106,7 @@ public class InboundService {
             throw new BusinessException(ErrorCode.FORBIDDEN, "只有管理员能登记入库");
         }
         InboundCreateRequest.InboundItemCreateRequest item = body.singleItem();
-        long consumableId = parseId(item.consumableId(), "consumableId");
+        long consumableId = Ids.requireCompactPositiveId(item.consumableId(), "consumableId");
         Consumable head = consumableMapper.selectById(consumableId);
         if (head == null || head.getLabId() == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "耗材不存在");
@@ -238,20 +238,5 @@ public class InboundService {
                 new PersonView(String.valueOf(row.getOperatorId()), row.getOperatorName()),
                 Times.utc(row.getPostedAt()),
                 List.of(itemView));
-    }
-
-    private long requireOwnLab(AccessScope scope) {
-        if (!scope.isAssetAdmin() || scope.labId() == null) {
-            throw new BusinessException(ErrorCode.FORBIDDEN, "只有资产管理员能登记入库");
-        }
-        return scope.labId();
-    }
-
-    private static Long parseId(String raw, String field) {
-        Long value = Ids.optionalCompactPositiveId(raw, field);
-        if (value == null) {
-            throw new BusinessException(ErrorCode.VALIDATION_FAILED, field + " 必填");
-        }
-        return value;
     }
 }

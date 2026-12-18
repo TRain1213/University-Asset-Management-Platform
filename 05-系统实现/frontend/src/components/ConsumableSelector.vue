@@ -22,6 +22,7 @@
 
 <script setup>
 import { onMounted, ref } from 'vue'
+import { errorTextOf } from '../api/errors'
 import { listConsumables } from '../api/consumables'
 
 defineProps({ modelValue: String, testId: String })
@@ -54,7 +55,7 @@ async function load(target) {
     if (current !== sequence) return
     options.value = []
     total.value = 0
-    error.value = e.message || '耗材加载失败，请重新查询'
+    error.value = errorTextOf(e)
   } finally {
     if (current === sequence) busy.value = false
   }

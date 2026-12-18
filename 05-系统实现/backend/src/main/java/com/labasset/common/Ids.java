@@ -55,6 +55,14 @@ public final class Ids {
 
     // ------------------------------------------------------------------ BIGINT 正整数（VALIDATION_FAILED）
 
+    public static long requireCompactPositiveId(String raw, String label) {
+        Long id = optionalCompactPositiveId(raw, label);
+        if (id == null) {
+            throw new BusinessException(ErrorCode.VALIDATION_FAILED, label + " 必填");
+        }
+        return id;
+    }
+
     /** 可选的 BIGINT 正整数 ID（空 → null）。 */
     public static Long optionalBigintId(String raw, String label) {
         if (raw == null || raw.isBlank()) {

@@ -45,7 +45,7 @@ class HomeAndItemStatsTest {
     private static final String MODEL = "S40C-M1";
     private static final String LAB2 = "S40C-LAB2";
     private static final String ORIGIN = "http://127.0.0.1:5241";
-    private static final String PASSWORD = "S40Passw0rd!1";
+    static final String PASSWORD = "S40Passw0rd!1";
     private static final DateTimeFormatter ISO = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss'Z'");
 
     @Autowired MockMvc mvc;
@@ -235,7 +235,7 @@ class HomeAndItemStatsTest {
         assertEquals(200, result.getResponse().getStatus(), result.getResponse().getContentAsString());
     }
 
-    private long newConsumable(String suffix, String name, long threshold) throws Exception {
+    long newConsumable(String suffix, String name, long threshold) throws Exception {
         return newConsumable(suffix, name, threshold, "支");
     }
 

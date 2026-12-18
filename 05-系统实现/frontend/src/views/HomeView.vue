@@ -10,20 +10,18 @@
     <div class="content">
       <!-- 系统管理员首页（账号、角色与实验室基础数据管理） -->
       <template v-if="isSystemAdmin">
-        <p class="banner" style="margin-bottom: 16px;">
+        <p class="banner" >
           管理人员账号、角色和实验室。已有业务记录的人员请使用停用功能。
         </p>
         <div class="cards">
-          <div class="card card--teal" data-test="home-card-users">
-            <span class="card__label">有效人员数</span>
-            <span class="card__value" data-test="home-user-count">{{ number('users') }}</span>
+          <MetricCard tone="teal" icon="user" label="有效人员数" data-test="home-card-users"
+            test-id="home-user-count" :value="number('users')">
             <button v-if="failed('users')" class="link" data-test="home-retry-users" @click="load('users')">加载失败，重试</button>
-          </div>
-          <div class="card card--blue" data-test="home-card-labs">
-            <span class="card__label">有效实验室数</span>
-            <span class="card__value" data-test="home-lab-count">{{ number('labs') }}</span>
+          </MetricCard>
+          <MetricCard tone="blue" icon="lab" label="有效实验室数" data-test="home-card-labs"
+            test-id="home-lab-count" :value="number('labs')">
             <button v-if="failed('labs')" class="link" data-test="home-retry-labs" @click="load('labs')">加载失败，重试</button>
-          </div>
+          </MetricCard>
         </div>
         <div class="actions">
           <router-link class="primary" to="/users" data-test="home-go-users">人员管理</router-link>
@@ -34,28 +32,22 @@
 
       <!-- 资产管理员首页（全校实验室设备、耗材、审核与台账） -->
       <template v-else-if="isAssetAdmin">
-        <p class="banner" style="margin-bottom: 16px;">
+        <p class="banner" >
           管理全校实验室的设备与耗材。审核通过后，还需分别办理设备借出或耗材发放。
         </p>
         <div class="cards">
-          <div class="card card--teal" data-test="home-card-devices">
-            <span class="card__label">在册设备数</span>
-            <span class="card__value" data-test="home-device-count">{{ number('stats', 'deviceCount') }}</span>
-          </div>
-          <div class="card card--amber">
-            <span class="card__label">待确认归还件数</span>
-            <span class="card__value" data-test="home-return-pending">{{ number('returns') }}</span>
+          <MetricCard tone="teal" icon="device" label="在册设备数" data-test="home-card-devices"
+            test-id="home-device-count" :value="number('stats', 'deviceCount')" />
+          <MetricCard tone="blue" icon="return" label="待确认归还件数"
+            test-id="home-return-pending" :value="number('returns')">
             <button v-if="failed('returns')" class="link" data-test="home-retry-returns" @click="load('returns')">加载失败，重试</button>
-          </div>
-          <div class="card card--amber">
-            <span class="card__label">未完成报修数</span>
-            <span class="card__value" data-test="home-repair-open">{{ number('repairs') }}</span>
+          </MetricCard>
+          <MetricCard tone="amber" icon="repair" label="未完成报修数"
+            test-id="home-repair-open" :value="number('repairs')">
             <button v-if="failed('repairs')" class="link" data-test="home-retry-repairs" @click="load('repairs')">加载失败，重试</button>
-          </div>
-          <div class="card card--red" data-test="home-card-low">
-            <span class="card__label">低库存品目数</span>
-            <span class="card__value" data-test="home-low-count">{{ number('stats', 'warningItemCount') }}</span>
-          </div>
+          </MetricCard>
+          <MetricCard tone="red" icon="stock" label="低库存品目数" data-test="home-card-low"
+            test-id="home-low-count" :value="number('stats', 'warningItemCount')" />
         </div>
         <div class="actions">
           <router-link class="primary" :to="{ path: '/device-applications', query: { reviewStatus: 'PENDING' } }" data-test="home-go-pending-device">设备待审核</router-link>
@@ -70,20 +62,15 @@
       <!-- 使用人员首页 -->
       <template v-else>
         <div class="cards">
-          <div class="card card--blue">
-            <span class="card__label">本人设备待审核</span>
-            <span class="card__value" data-test="home-pending-device">{{ number('stats', 'myPendingDeviceApplications') }}</span>
-          </div>
-          <div class="card card--teal">
-            <span class="card__label">本人有效借用件数</span>
-            <span class="card__value" data-test="home-my-borrowed">{{ number('borrows') }}</span>
-            <span class="card__hint">含归还待确认，不含待审与未借出</span>
+          <MetricCard tone="blue" icon="device" label="待审核设备申请"
+            test-id="home-pending-device" :value="number('stats', 'myPendingDeviceApplications')" />
+          <MetricCard tone="blue" icon="return" label="借用中设备"
+            test-id="home-my-borrowed" :value="number('borrows')">
+            <span class="card__hint">含待确认归还</span>
             <button v-if="failed('borrows')" class="link" data-test="home-retry-borrows" @click="load('borrows')">加载失败，重试</button>
-          </div>
-          <div class="card card--amber">
-            <span class="card__label">本人耗材待办理申请数</span>
-            <span class="card__value" data-test="home-pending-consumable">{{ number('stats', 'myPendingConsumableApplications') }}</span>
-          </div>
+          </MetricCard>
+          <MetricCard tone="amber" icon="stock" label="待办理耗材申请"
+            test-id="home-pending-consumable" :value="number('stats', 'myPendingConsumableApplications')" />
         </div>
         <div class="actions">
           <router-link class="primary" to="/devices" data-test="home-go-devices">浏览设备</router-link>
@@ -97,7 +84,8 @@
           最近记录加载失败
           <button class="link" data-test="home-retry-records" @click="load('records')">重试</button>
         </p>
-        <table v-else class="table" data-test="home-records-table">
+        <div v-else class="table-scroll" tabindex="0">
+        <table class="table" data-test="home-records-table">
           <thead>
             <tr>
               <th>业务对象</th>
@@ -118,6 +106,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </template>
 
       <template v-if="!isSystemAdmin">
@@ -128,9 +117,10 @@
         </p>
       <template v-else>
         <p class="summary" data-test="home-low-summary">
-          低于阈值 <strong>{{ value('low', 'page', null) ? value('low', 'total', 0) : 0 }}</strong> 个品目
-          <span class="muted">· 口径：库存 &lt; 阈值；阈值 0 永不预警</span>
+          共 <strong>{{ value('low', 'total', 0) }}</strong> 个品目
+          <span class="muted">· 库存低于预警阈值的品目</span>
         </p>
+        <div class="table-scroll" tabindex="0">
         <table class="table" data-test="home-low-table">
           <thead>
             <tr>
@@ -150,7 +140,7 @@
               <td>{{ row.name }}</td>
               <td>{{ row.specification || '—' }}</td>
               <td>{{ row.unit }}</td>
-              <td data-test="home-low-stock">{{ row.stock }}</td>
+              <td class="low-stock" data-test="home-low-stock">{{ row.stock }}</td>
               <td>{{ row.warningThreshold }}</td>
             </tr>
             <tr v-if="!value('low', 'items', []).length">
@@ -158,42 +148,18 @@
             </tr>
           </tbody>
         </table>
+        </div>
       </template>
       </template>
 
       <section class="dash" data-test="home-dash">
         <div class="dash__head">
           <h2 class="dash__title">最新动态</h2>
-          <span class="dash__hint">每个模块只取最近 5 条；点单号/名称进对应页面，点「全部」看完整列表</span>
+          <span class="dash__hint">各模块最近 5 条记录</span>
         </div>
 
         <div class="dash__grid">
-          <article v-for="def in feedList" :key="def.key" class="feed" :data-test="'feed-' + def.key">
-            <header class="feed__head">
-              <div class="feed__headline">
-                <span class="feed__title">{{ def.title }}</span>
-                <span class="feed__hint">{{ def.hint }}</span>
-              </div>
-              <router-link class="feed__more" :to="def.to" :data-test="'feed-more-' + def.key">全部</router-link>
-            </header>
-
-            <div class="feed__body">
-              <p v-if="feedOf(def.key).state === 'loading'" class="feed__empty">加载中…</p>
-              <p v-else-if="feedOf(def.key).state === 'failed'" class="feed__empty feed__empty--error">
-                {{ feedOf(def.key).error }}
-                <button class="link" :data-test="'feed-retry-' + def.key" @click="loadFeed(def.key)">重试</button>
-              </p>
-              <p v-else-if="!feedOf(def.key).items.length" class="feed__empty" :data-test="'feed-empty-' + def.key">{{ def.empty }}</p>
-              <ul v-else class="feed__list">
-                <li v-for="row in feedOf(def.key).items" :key="row.id" class="feed__row" :data-test="'feed-row-' + def.key">
-                  <router-link class="feed__main" :to="row.to" v-text="row.main"></router-link>
-                  <span class="feed__meta" v-text="row.meta"></span>
-                  <span class="feed__when" v-text="row.when"></span>
-                  <span v-if="row.status" class="feed__tag" v-text="row.status"></span>
-                </li>
-              </ul>
-            </div>
-          </article>
+          <ActivityFeed v-for="def in feedList" :key="def.key" :def="def" />
         </div>
       </section>
     </div>
@@ -201,6 +167,9 @@
 </template>
 
 <script setup>
+import ActivityFeed from '../components/ActivityFeed.vue'
+import MetricCard from '../components/MetricCard.vue'
+import { errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive } from 'vue'
 import { session } from '../stores/session'
 import { shortTimeDash as shortTime } from '../utils/format'
@@ -267,37 +236,14 @@ async function load(key) {
     slot.state = 'ready'
   } catch (error) {
     slot.state = 'failed'
-    slot.error = error.message || '加载失败'
+    slot.error = errorTextOf(error)
     slot.data = null
   }
 }
 
 const feedList = computed(() => feedKeysForRole(role.value).map((key) => ({ key, ...HOME_FEEDS[key] })))
-const feeds = reactive({})
-
-async function loadFeed(key) {
-  const def = HOME_FEEDS[key]
-  if (!def) return
-  const slot = (feeds[key] ||= { state: 'idle', items: [], total: 0, error: '' })
-  slot.state = 'loading'
-  slot.error = ''
-  try {
-    const page = await def.fetch()
-    const rows = (page && page.items) || []
-    slot.items = rows.slice(0, 5).map(def.row)
-    slot.total = (page && page.total) || rows.length
-    slot.state = 'ready'
-  } catch (error) {
-    slot.state = 'failed'
-    slot.error = error.message || '加载失败'
-    slot.items = []
-  }
-}
-
-const feedOf = (key) => feeds[key] || { state: 'idle', items: [], total: 0, error: '' }
 
 onMounted(() => {
-  feedKeysForRole(role.value).forEach(loadFeed)
   if (isSystemAdmin.value) {
     load('users')
     load('labs')
@@ -316,55 +262,12 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-  gap: 14px;
+.cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
+.low-stock { color: var(--err-text); font-weight: 650; }
+@media (max-width: 980px) {
+  .cards { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .cards > :last-child:nth-child(3) { grid-column: 1 / -1; }
 }
-
-.card {
-  position: relative;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-top: 3px solid var(--accent);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
-  padding: 16px 18px;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  transition: box-shadow 0.15s ease, transform 0.15s ease;
-}
-
-.card:hover {
-  box-shadow: var(--shadow-sm);
-}
-
-.card--teal { border-top-color: #0f766e; }
-.card--blue { border-top-color: #2563eb; }
-.card--amber { border-top-color: #d97706; }
-.card--red { border-top-color: #dc2626; }
-
-.card__label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--muted);
-}
-
-.card__value {
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.card__value--text {
-  font-size: 18px;
-  font-weight: 600;
-  padding-top: 4px;
-}
-
 .card__hint {
   font-size: 11.5px;
   color: var(--muted);
@@ -418,187 +321,8 @@ onMounted(() => {
 
 .dash__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr));
   gap: 14px;
-}
-
-.feed {
-  display: flex;
-  flex-direction: column;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-xs);
-  overflow: hidden;
-}
-
-.feed__head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--surface-alt);
-  border-bottom: 1px solid var(--line);
-}
-
-.feed__headline {
-  display: grid;
-  gap: 2px;
-  min-width: 0;
-}
-
-.feed__title {
-  font-size: 13.5px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.feed__hint {
-  font-size: 11.5px;
-  color: var(--muted);
-}
-
-.feed__more {
-  flex: 0 0 auto;
-  font-size: 12px;
-  font-weight: 500;
-  color: var(--accent);
-  text-decoration: none;
-  padding: 2px 8px;
-  border-radius: var(--radius-sm);
-  background: var(--accent-soft);
-}
-
-.feed__more:hover {
-  background: var(--accent-border);
-}
-
-.feed__body {
-  padding: 4px 0;
-}
-
-.feed__empty {
-  margin: 0;
-  padding: 18px 14px;
-  font-size: 12.5px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.feed__empty--error {
-  color: var(--err-text);
-}
-
-.feed__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.feed__row {
-  display: grid;
-  grid-template-columns: minmax(110px, 1fr) minmax(0, 1.5fr) auto auto;
-  align-items: center;
-  gap: 10px;
-  padding: 9px 14px;
-  border-bottom: 1px solid var(--line);
-  transition: background-color 0.12s ease;
-}
-
-.feed__row:last-child {
-  border-bottom: 0;
-}
-
-.feed__row:hover {
-  background: var(--surface-alt);
-}
-
-.feed__main {
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--accent);
-  text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.feed__main:hover {
-  text-decoration: underline;
-}
-
-.feed__meta {
-  font-size: 12px;
-  color: var(--muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.feed__when {
-  font-size: 11.5px;
-  color: var(--muted);
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
-.feed__tag {
-  padding: 1px 8px;
-  font-size: 11px;
-  font-weight: 500;
-  color: var(--ok-text);
-  background: var(--ok-bg);
-  border: 1px solid var(--ok-border);
-  border-radius: 999px;
-  white-space: nowrap;
-}
-/* ---- 质感优化：指标突出与区块层次 ---- */
-.cards {
-  gap: 16px;
-}
-
-.card {
-  border-top: 1px solid var(--line);
-  box-shadow: none;
-  padding: 18px 20px 16px;
-  gap: 8px;
-}
-
-.card::before {
-  content: "";
-  position: absolute;
-  left: 20px;
-  top: 0;
-  width: 24px;
-  height: 2px;
-  border-radius: 0 0 2px 2px;
-  background: var(--accent);
-}
-
-.card--blue::before { background: #2563eb; }
-.card--amber::before { background: #d97706; }
-.card--red::before { background: #dc2626; }
-
-.card:hover {
-  border-color: var(--line-strong);
-  box-shadow: none;
-}
-
-.card__label {
-  font-size: 12.5px;
-  color: var(--muted);
-}
-
-.card__value {
-  font-size: 30px;
-  font-weight: 600;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-}
-
-.card__hint {
-  margin-top: -2px;
 }
 
 .actions {
@@ -639,25 +363,9 @@ onMounted(() => {
   gap: 16px;
 }
 
-.feed {
-  box-shadow: none;
-}
-
-.feed__head {
-  background: var(--surface);
-  padding: 12px 16px;
-}
-
-.feed__row {
-  padding: 10px 16px;
-  border-bottom-color: #edf1f5;
-}
-
-.feed__more {
-  background: transparent;
-}
-
-.feed__more:hover {
-  background: var(--accent-soft);
+@media (max-width: 650px) {
+  .actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .dash__head { flex-wrap: wrap; }
+  .dash__hint { display: none; }
 }
 </style>

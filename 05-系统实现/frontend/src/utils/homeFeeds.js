@@ -1,4 +1,4 @@
-import { shortTimeDash as shortTime } from './format'
+import { REVIEW_LABEL, shortTimeDash as shortTime } from './format'
 import { listDeviceApplications } from '../api/deviceApplications'
 import { listConsumableApplications } from '../api/consumableApplications'
 import { listDeviceReturns } from '../api/deviceReturns'
@@ -10,10 +10,8 @@ import { listMyBorrows } from '../api/borrows'
 import { listBusinessLogs, listMyRecords } from '../api/home'
 
 export const STATUS_LABELS = {
-  PENDING: '待审核',
+  ...REVIEW_LABEL,
   WAIT_REVIEW: '待审核',
-  APPROVED: '已通过',
-  REJECTED: '已驳回',
   NOT_LENT: '未借出',
   WAIT_LEND: '待借出',
   BORROWED: '借用中',

@@ -11,19 +11,11 @@
       <form class="filters" @submit.prevent="reload(1)">
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="stats-stock-filter-lab">
-            <option value="">全部（按我的范围）</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="stats-stock-filter-lab" :options="labOptions" label="实验室" placeholder="全部（按我的范围）" />
         </label>
         <label class="filters__field">
           耗材类别
-          <select v-model="filters.consumableCategoryId" data-test="stats-stock-filter-category">
-            <option value="">全部</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="filters.consumableCategoryId" data-test="stats-stock-filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <label class="filters__field">
           预警
@@ -71,6 +63,7 @@
         </div>
       </div>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="stats-stock-table">
         <thead>
           <tr>
@@ -119,6 +112,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="pager">
         <button class="secondary" :disabled="page <= 1" data-test="stats-stock-prev" @click="reload(page - 1)">上一页</button>
@@ -187,7 +181,7 @@ onMounted(async () => {
 
 async function loadLabOptions() {
   try {
-    const { data } = await listLabOptions({ page: 1, size: 100 })
+    const { data } = await listLabOptions()
     labOptions.value = data.items
   } catch (error) {
     labOptions.value = []
@@ -196,7 +190,7 @@ async function loadLabOptions() {
 
 async function loadCategoryOptions() {
   try {
-    const { data } = await listConsumableCategoryOptions({ page: 1, size: 100 })
+    const { data } = await listConsumableCategoryOptions()
     categoryOptions.value = data.items
   } catch (error) {
     categoryOptions.value = []

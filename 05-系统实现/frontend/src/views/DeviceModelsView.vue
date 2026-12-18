@@ -17,10 +17,7 @@
         </label>
         <label class="filters__field">
           <span>设备类别</span>
-          <select v-model="filters.deviceCategoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="cat in categoryOptions" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.deviceCategoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>状态</span>
@@ -45,6 +42,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="dm-table">
         <thead>
           <tr>
@@ -88,6 +86,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="dm" @change="reload" />
     </main>
@@ -104,10 +103,7 @@
 
         <label class="field">
           <span>设备类别（必选，只能选启用类别）</span>
-          <select v-model="form.deviceCategoryId" data-test="dlg-category">
-            <option value="">请选择</option>
-            <option v-for="cat in categoryOptions" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-          </select>
+          <OptionSelect v-model="form.deviceCategoryId" data-test="dlg-category" :options="categoryOptions" label="类别" placeholder="请选择" />
         </label>
         <label class="field"><span>名称</span><input v-model.trim="form.name" data-test="dlg-name" /></label>
         <label class="field"><span>厂商（可空）</span><input v-model.trim="form.manufacturer" data-test="dlg-manufacturer" /></label>
@@ -129,6 +125,8 @@
 </template>
 
 <script setup>
+import { textError } from '../utils/formValidation'
+import { errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import {
   createDeviceModel,
@@ -177,7 +175,7 @@ onMounted(async () => {
 
 async function loadCategories() {
   try {
-    const { data } = await listDeviceCategoryOptions({ page: 1, size: 100 })
+    const { data } = await listDeviceCategoryOptions()
     categoryOptions.value = data.items
   } catch (error) {
     categoryOptions.value = []
@@ -240,6 +238,11 @@ function openEdit(row) {
 }
 
 async function submitDialog() {
+  dialogError.value = (dialog.value === 'create' && textError(form.code, '编号', 64))
+    || (dialog.value === 'create' && !/^[A-Za-z0-9_-]+$/.test(form.code) && '编号只能包含英文字母、数字、下划线和短横线')
+    || textError(form.name, '名称', 128)
+    || (!form.deviceCategoryId && '请选择设备类别') || ''
+  if (dialogError.value || submitting.value) return
   submitting.value = true
   dialogError.value = ''
   dialogCode.value = ''
@@ -259,8 +262,8 @@ async function submitDialog() {
     dialog.value = null
     await reload(page.value)
   } catch (error) {
-    dialogError.value = error.message || '提交失败'
-    dialogCode.value = error.code || ''
+    dialogError.value = errorTextOf(error)
+    dialogCode.value = ''
   } finally {
     submitting.value = false
   }

@@ -1,4 +1,5 @@
-// 实验室接口（S15）。写操作带 CSRF 与幂等键，键由浏览器生成一次性 UUID。
+import { loadOptionPages } from './optionPages'
+// 实验室接口。写操作带 CSRF 与幂等键，键由浏览器生成一次性 UUID。
 import { request, writeHeaders } from './http'
 
 export function listLabs(params) {
@@ -10,13 +11,8 @@ export function listLabs(params) {
   return request('/labs' + suffix)
 }
 
-export function listLabOptions(params) {
-  const search = new URLSearchParams()
-  Object.entries(params || {}).forEach(([key, value]) => {
-    if (value !== undefined && value !== null && value !== '') search.set(key, value)
-  })
-  const suffix = search.toString() ? '?' + search.toString() : ''
-  return request('/labs/options' + suffix)
+export function listLabOptions() {
+  return loadOptionPages('/labs/options')
 }
 
 export function createLab(payload, csrfToken) {

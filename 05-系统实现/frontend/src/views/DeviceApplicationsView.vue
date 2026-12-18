@@ -5,7 +5,8 @@
         <span class="topbar__title">设备申请与审核</span>
       </div>
       <div class="topbar__right">
-<span v-if="isAssetAdmin" class="rolehint" data-test="apply-admin-hint">全校实验室申请审核；审核不占设备，整单借出后生效</span>
+        <span v-if="isAssetAdmin" class="rolehint" data-test="apply-admin-hint">全校实验室申请审核；审核不占设备，整单借出后生效</span>
+        <span v-else-if="isUser" class="rolehint">我的申请与办理进度</span>
         <span v-else class="rolehint" data-test="apply-readonly">只读（系统管理员全量）</span>
       </div>
     </header>
@@ -18,10 +19,7 @@
         </label>
         <label v-if="!isAssetAdmin" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>审核状态</span>
@@ -62,6 +60,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="apply-table">
         <thead>
           <tr>
@@ -137,6 +136,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="apply" @change="reload" />
     </main>
@@ -147,60 +147,7 @@
         <h2 class="dialog__title">新建设备申请</h2>
         <p class="dialog__hint">一张单只能选同一间实验室的设备，且不能重复；提交后是待审核，不占设备。</p>
 
-        <label class="field">
-          <span>实验室</span>
-          <select v-model="pick.labId" data-test="pick-lab" @change="searchDevices(1)">
-            <option value="">全部启用实验室</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
-        </label>
-        <label class="field">
-          <span>筛可借设备</span>
-          <input v-model.trim="pick.q" data-test="pick-q" placeholder="资产编号或名称" @keyup.enter.prevent="searchDevices(1)" />
-        </label>
-
-        <button type="button" class="secondary" @click="searchDevices(1)">查询可借设备</button>
-        <p v-if="pickError" class="banner banner--error" data-test="pick-error">{{ pickError }}</p>
-
-        <table class="table table--compact" data-test="pick-table">
-          <thead>
-            <tr>
-              <th class="table__check"></th>
-              <th>资产编号</th>
-              <th>名称</th>
-              <th>实验室</th>
-              <th>类别 / 型号</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-if="pickLoading">
-              <td colspan="5" class="table__empty">加载中…</td>
-            </tr>
-            <tr v-else-if="!pickItems.length">
-              <td colspan="5" class="table__empty" data-test="pick-empty">没有可借设备（只列当前可借的）</td>
-            </tr>
-            <tr v-for="device in pickItems" :key="device.id" :data-test="'pick-row-' + device.assetNo">
-              <td class="table__check">
-                <input
-                  type="checkbox"
-                  :disabled="restoring || (picked.length >= 100 && !picked.some(d => d.id === device.id))"
-                  :checked="picked.some((d) => String(d.id) === String(device.id))"
-                  :data-test="'pick-' + device.assetNo"
-                  @change="togglePick(device)"
-                />
-              </td>
-              <td class="mono">{{ device.assetNo }}</td>
-              <td>{{ device.name }}</td>
-              <td>{{ device.labName }}</td>
-              <td>{{ device.categoryName }} / {{ device.modelName }}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        <AppPagination v-if="pickTotal > 20" :page="pickPage" :total="pickTotal" test-prefix="pick" @change="searchDevices" />
-        <p class="dialog__hint" data-test="picked-summary">{{ restoring ? '正在核对设备…' : '已选 ' + picked.length + ' 件' }} · 限同一实验室，最多 100 件</p>
-        <button v-for="device in picked" :key="device.id" type="button" class="secondary"
-          :aria-label="'移除 ' + device.assetNo" @click="togglePick(device)">{{ device.assetNo }} ×</button>
+        <DevicePicker v-model="picked" :lab-options="labOptions" :restoring="restoring" />
 
         <label class="field">
           <span>用途（1—500 字）</span>
@@ -253,7 +200,7 @@
       </form>
 
       <!-- 整单借出 -->
-      <div v-if="dialog === 'lend' && lendTarget" class="dialog">
+      <div v-else-if="dialog === 'lend' && lendTarget" class="dialog">
         <h2 class="dialog__title">整单借出</h2>
         <p class="dialog__hint">
           审核通过并不占设备，真正占设备在这一步：服务端会锁实验室行、申请头和每一台设备，
@@ -274,7 +221,7 @@
       </div>
 
       <!-- 详情 -->
-      <div v-else class="dialog dialog--wide" data-test="apply-detail-panel">
+      <div v-else-if="dialog === 'detail'" class="dialog dialog--wide" data-test="apply-detail-panel">
         <h2 class="dialog__title">{{ detail.applyNo }}</h2>
         <dl class="kv">
           <div class="kv__row"><dt>实验室</dt><dd>{{ detail.labNameSnapshot }}</dd></div>
@@ -291,6 +238,7 @@
         <p v-if="detail.executionStatus === 'LENT' && detail.items?.length" class="dialog__hint">
           已确认归还 {{ detail.items.filter(item => item.status === 'RETURNED').length }} / {{ detail.items.length }} 件
         </p>
+        <div class="table-scroll" tabindex="0">
         <table class="table table--compact" data-test="detail-items">
           <thead>
             <tr><th>资产编号</th><th>名称</th><th>类别 / 型号</th><th>逐件状态</th></tr>
@@ -304,6 +252,7 @@
             </tr>
           </tbody>
         </table>
+        </div>
 
         <div class="audit" data-test="detail-audit">
           <template v-if="detail.audit">
@@ -324,6 +273,7 @@
 </template>
 
 <script setup>
+import { textError } from '../utils/formValidation'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import {
@@ -333,14 +283,14 @@ import {
   listDeviceApplications,
   reviewDeviceApplication,
 } from '../api/deviceApplications'
-import { listDevices, getDevice } from '../api/devices'
+import DevicePicker from '../components/DevicePicker.vue'
+import { getDevice } from '../api/devices'
 import { listLabOptions } from '../api/labs'
 import { describeError } from '../api/errors'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { shortTime } from '../utils/format'
+import { REVIEW_LABEL, shortTime } from '../utils/format'
 
-const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 const PROGRESS_LABEL = {
   WAIT_REVIEW: '待审核',
   REJECTED: '已驳回',
@@ -383,13 +333,6 @@ const detail = ref({})
 const submitting = ref(false)
 
 // 新建申请
-const pick = reactive({ labId: '', q: '' })
-const pickItems = ref([])
-const pickPage = ref(1)
-const pickTotal = ref(0)
-let searchSequence = 0
-const pickLoading = ref(false)
-const pickError = ref('')
 const picked = ref([])
 const create = reactive({ purpose: '', expectedReturnAt: '' })
 const createError = ref('')
@@ -424,7 +367,7 @@ onMounted(async () => {
 
 async function loadLabOptions() {
   try {
-    const { data } = await listLabOptions({ page: 1, size: 100 })
+    const { data } = await listLabOptions()
     labOptions.value = data.items
   } catch (error) {
     labOptions.value = []
@@ -538,6 +481,8 @@ function openReview(row) {
 }
 
 async function submitReview() {
+  reviewError.value = textError(review.opinion, '审核意见')
+  if (reviewError.value || submitting.value) return
   submitting.value = true
   reviewError.value = ''
   reviewCode.value = ''
@@ -565,15 +510,11 @@ async function openCreate(deviceIds = '') {
   const current = ++createSequence
   restoring.value = Boolean(deviceIds)
   dialog.value = 'create'
-  pick.labId = ''
-  pick.q = ''
   picked.value = []
   create.purpose = ''
   create.expectedReturnAt = ''
   createError.value = ''
   createCode.value = ''
-  pickError.value = ''
-  searchDevices(1)
   const ids = [...new Set(String(deviceIds).split(',').filter(id => /^[1-9]\d{0,18}$/.test(id)))].slice(0, 100)
   // 分批核对目录选择，避免旧弹窗的请求覆盖新选择。
   const found = []
@@ -590,43 +531,6 @@ async function openCreate(deviceIds = '') {
   if (found.length !== ids.length) createError.value = '部分设备无法加载、不可借或不属于同一实验室，请核对已选清单。'
 }
 
-async function searchDevices(target) {
-  const sequence = ++searchSequence
-  pickLoading.value = true
-  pickError.value = ''
-  try {
-    const { data } = await listDevices({
-      q: pick.q,
-      labId: pick.labId,
-      canBorrow: 'true',
-      page: target,
-      size: 20,
-    })
-    if (sequence !== searchSequence) return
-    pickPage.value = target
-    pickTotal.value = data.total
-    pickItems.value = data.items
-  } catch (error) {
-    if (sequence !== searchSequence) return
-    pickTotal.value = 0
-    pickItems.value = []
-    const info = describeError(error)
-    pickError.value = info.message
-  } finally {
-    if (sequence === searchSequence) pickLoading.value = false
-  }
-}
-
-function togglePick(device) {
-  const at = picked.value.findIndex((d) => String(d.id) === String(device.id))
-  if (at >= 0) picked.value.splice(at, 1)
-  else if (picked.value.length && picked.value[0].labId !== device.labId) {
-    pickError.value = '请选择同一实验室的设备，或先移除已选设备。'
-    return
-  } else picked.value.push(device)
-  pickError.value = ''
-}
-
 function toIso(value) {
   if (!value) return ''
   const date = new Date(value)
@@ -635,6 +539,10 @@ function toIso(value) {
 }
 
 async function submitCreate() {
+  createError.value = textError(create.purpose, '借用用途')
+  if (!createError.value && !toIso(create.expectedReturnAt)) createError.value = '请选择预计归还时间'
+  if (!createError.value && Date.parse(create.expectedReturnAt) <= Date.now()) createError.value = '预计归还时间必须晚于当前时间'
+  if (createError.value || restoring.value || !picked.value.length || submitting.value) return
   submitting.value = true
   createError.value = ''
   createCode.value = ''

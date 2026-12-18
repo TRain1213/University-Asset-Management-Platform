@@ -15,7 +15,7 @@
   --accent-ring: rgba(15, 118, 110, 0.14);
 
   /* ---- 中性色板 ---- */
-  --canvas: #f6f8fa;
+  --canvas: #f3f6f8;
   --surface: #ffffff;
   --surface-alt: #f8fafc;
   --tint: #f1f5f9;
@@ -41,8 +41,8 @@
 
   /* ---- 骨架尺寸与圆角阴影 ---- */
   --rail: 216px;
-  --radius-sm: 6px;
-  --radius: 8px;
+  --radius-sm: 7px;
+  --radius: 10px;
   --radius-lg: 12px;
   --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
   --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -94,7 +94,7 @@ body {
   gap: 16px;
   height: 56px;
   flex: 0 0 56px;
-  padding: 0 285px 0 24px;
+  padding: 0 258px 0 24px;
   background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--line);
@@ -115,8 +115,8 @@ body {
 }
 
 .topbar__title {
-  font-size: 16px;
-  font-weight: 600;
+  font-size: 18px;
+  font-weight: 650;
   color: var(--ink);
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -135,6 +135,7 @@ body {
 }
 
 .content {
+  grid-template-columns: minmax(0, 1fr);
   flex: 1 1 auto;
   width: 100%;
   min-width: 0;
@@ -202,7 +203,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 5px;
-  flex: 0 0 184px;
+  flex: 1 1 158px;
+  max-width: 260px;
   min-width: 0;
   font-size: 12px;
   font-weight: 500;
@@ -211,7 +213,8 @@ body {
 }
 
 .filters__field > input,
-.filters__field > select {
+.filters__field > select,
+.filters__field .option-select :is(input, select) {
   width: 100%;
   height: 36px;
   padding: 0 10px;
@@ -231,7 +234,8 @@ body {
 }
 
 .filters__field > input:focus,
-.filters__field > select:focus {
+.filters__field > select:focus,
+.filters__field .option-select :is(input, select):focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
 }
@@ -607,18 +611,21 @@ body {
 
 /* ---- 弹窗遮罩与对话框 ---- */
 .mask {
+  grid-template-columns: minmax(0, 1fr);
   position: fixed;
   inset: 0;
   z-index: 100;
   background: rgba(15, 23, 42, 0.45);
   backdrop-filter: blur(2px);
   display: grid;
-  place-items: center;
+  place-items: safe center;
   padding: 24px;
   overflow-y: auto;
 }
 
 .dialog {
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
   max-width: 480px;
   background: var(--surface);
@@ -792,9 +799,9 @@ body {
   max-width: 400px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  padding: 32px 30px 28px;
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+  padding: 36px 36px 30px;
 }
 
 .auth__card--wide {
@@ -813,23 +820,23 @@ body {
 }
 
 .auth__note {
-  margin: 6px 0 20px;
+  margin: 6px 0 0;
   font-size: 12.5px;
   color: var(--muted);
   line-height: 1.6;
 }
 
 .auth__title {
-  margin: 0 0 18px;
-  font-size: 22px;
-  font-weight: 700;
+  margin: 28px 0 20px;
+  font-size: 20px;
+  font-weight: 600;
   color: var(--ink);
   letter-spacing: -0.01em;
 }
 
 .auth__form {
   display: grid;
-  gap: 14px;
+  gap: 16px;
 }
 
 .auth__field {
@@ -844,25 +851,26 @@ body {
 }
 
 .auth__input {
-  height: 38px;
+  height: 40px;
   padding: 0 12px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-strong);
   border-radius: var(--radius-sm);
   font-size: 14px;
   font-family: inherit;
   color: var(--ink);
   background: var(--surface);
   outline: none;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
 }
 
 .auth__input:focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
+  outline: none;
 }
 
 .auth__submit {
-  height: 38px;
+  height: 40px;
   border: 1px solid var(--accent);
   border-radius: var(--radius-sm);
   background: var(--accent);
@@ -872,6 +880,8 @@ body {
   font-family: inherit;
   cursor: pointer;
   transition: background-color 0.15s ease;
+  margin-top: 6px;
+  box-shadow: none;
 }
 
 .auth__submit:hover:not(:disabled) {
@@ -916,6 +926,8 @@ body {
   font-size: 12.5px;
   color: var(--muted);
   text-align: center;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
 
 .auth__switch a {
@@ -961,7 +973,7 @@ body {
   font-weight: 500;
   color: var(--muted);
   letter-spacing: 0.02em;
-  background: #fafbfc;
+  background: #f8fafb;
   border-bottom: 1px solid var(--line);
 }
 
@@ -1023,7 +1035,8 @@ body {
 }
 
 .filters__field > input,
-.filters__field > select {
+.filters__field > select,
+.filters__field .option-select :is(input, select) {
   height: 34px;
   border-color: var(--line);
   border-radius: var(--radius-sm);
@@ -1037,7 +1050,8 @@ body {
 }
 
 .filters__field > input:focus,
-.filters__field > select:focus {
+.filters__field > select:focus,
+.filters__field .option-select :is(input, select):focus {
   outline: none;
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-ring);
@@ -1175,3 +1189,73 @@ body {
 .pager {
   padding: 2px;
 }
+
+
+/* 仅让宽表格横向滚动，筛选和翻页始终留在当前视口。 */
+.table-scroll { min-width: 0; max-width: 100%; overflow: auto; border-radius: var(--radius); }
+.table-scroll th, .table-scroll .table__actions { white-space: nowrap; }
+.table-scroll td { overflow-wrap: anywhere; min-width: 74px; }
+.table-scroll .table__check { min-width: 40px; }
+.table-scroll .mono { min-width: 104px; }
+.table-scroll .table__empty { text-align: center; height: 96px; color: var(--muted); }
+.table-scroll .table { box-shadow: none; }
+.topbar__left, .topbar__right { flex-wrap: wrap; }
+.topbar { min-height: 56px; height: auto; padding-block: 8px; flex-basis: auto; flex-wrap: wrap; gap: 8px; }
+.topbar__right { min-width: 0; max-width: 100%; }
+.rolehint { max-width: 100%; white-space: normal; height: auto; }
+.filters__actions, .filters__end, .dialog__actions, .pager { flex-wrap: wrap; }
+.option-select { min-width: 0; }
+.filters__field .option-select select { color: var(--ink); }
+.mask .dialog { max-height: calc(100dvh - 48px); overflow: auto; }
+:where(button, a, [tabindex]):focus-visible { outline: 3px solid #29988f; outline-offset: 2px; }
+.app-shell__main:has(.mask) { overflow: hidden; }
+@media (max-width: 900px) {
+  .topbar { padding: 10px 110px 10px 58px; }
+  .topbar__title { font-size: 16px; }
+  .content { padding: 16px; gap: 14px; }
+  .app-shell__main .auth { padding-top: 68px; }
+  .filters__end { padding-left: 0; }
+}
+@media (max-width: 640px) {
+  .topbar { padding: 0 12px; gap: 0; align-content: flex-start; }
+  .topbar__left { width: 100%; padding: 0 92px 0 44px; min-height: 56px; }
+  .topbar__left .rolehint, .topbar__right .rolehint:only-child { display: none; }
+  .topbar__right:has(button) { width: 100%; gap: 8px; padding-bottom: 10px; }
+  .topbar__right button.primary { margin-left: auto; }
+  .content { padding: 12px; gap: 12px; }
+  .filters { gap: 10px; padding: 12px; }
+  .filters__field { flex: 1 1 calc(50% - 5px); max-width: none; }
+  .filters__field:has(input[type=datetime-local]) { flex-basis: 100%; }
+  .filters__actions, .filters__end { margin: 0; gap: 8px; }
+  .filters__field input, .filters__field select { max-width: 100%; }
+  .pager { gap: 10px; }
+  .pager__buttons { margin-left: auto; }
+  .table-scroll td { min-width: 96px; }
+  .table-scroll td, .table-scroll th { padding-inline: 10px; }
+  .mask { padding: 10px; }
+  .mask .dialog { max-height: calc(100dvh - 20px); padding: 18px 14px; gap: 12px; }
+  .dialog__actions { gap: 8px; }
+  .dialog .field { min-width: 0; }
+  .dialog .field :is(input, select, textarea) { min-width: 0; max-width: 100%; }
+  .dialog .kv { grid-template-columns: minmax(0, 1fr); }
+  .summary { flex-wrap: wrap; overflow-wrap: anywhere; }
+  .auth { padding: 16px; grid-template-columns: minmax(0, 1fr); }
+  .auth .auth__card { padding: 26px 20px; }
+}
+
+.auth__input:hover {
+  border-color: #94a3b8;
+}
+
+.auth__submit:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.app-full .auth { background: radial-gradient(ellipse at 50% 10%, #dcefea, transparent 65%), #f2f6f7; }
+.app-full .auth__card { max-width: 430px; border-radius: 18px; box-shadow: 0 20px 55px -25px #16494345; }
+.app-full .auth__title { font-size: 22px; margin: 26px 0 18px; }
+.app-full .auth__note { margin: -10px 0 18px; }
+.auth__field, .auth__input { min-width: 0; }
+.auth__form .auth__submit { font-weight: 600; height: 44px; }
+.auth__form .auth__input { height: 42px; }

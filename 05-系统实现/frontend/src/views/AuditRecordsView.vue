@@ -24,10 +24,7 @@
         </label>
         <label v-if="!isAssetAdmin" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>结论</span>
@@ -59,6 +56,7 @@
         正在看单张单据的审核记录：{{ focusedLabel }}（<button class="link" data-test="clear-focused" @click="clearFocused">看全部</button>）
       </p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="audit-table">
         <thead>
           <tr>
@@ -95,6 +93,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="audit" @change="reload"><template v-if="hiddenPending">（另有 {{ hiddenPending }} 条待审核，未有结论，未计入）</template></AppPagination>
 
@@ -183,7 +182,7 @@ onMounted(async () => {
 
 async function loadLabOptions() {
   try {
-    const { data } = await listLabOptions({ page: 1, size: 100 })
+    const { data } = await listLabOptions()
     labOptions.value = data.items
   } catch (error) {
     labOptions.value = []

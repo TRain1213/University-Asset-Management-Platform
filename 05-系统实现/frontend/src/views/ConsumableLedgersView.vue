@@ -15,19 +15,11 @@
         </label>
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           耗材类别
-          <select v-model="filters.categoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="filters.categoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
@@ -49,6 +41,7 @@
         </label>
       </p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="ledger-consumable-table">
         <thead>
           <tr>
@@ -102,6 +95,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="ledger-consumable" @change="reload" />
     </div>
@@ -142,6 +136,7 @@
 </template>
 
 <script setup>
+import { describeError, errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { listLedgerEntries, updateLedgerEntry } from '../api/ledger'
@@ -267,8 +262,8 @@ async function reload(next = page.value) {
         + (reconRows.length >= 100 ? '；核对映射上限 100 条，超出部分显示「未取到」' : '')
     }
   } catch (error) {
-    errorText.value = error.message
-    errorCode.value = error.code
+    errorText.value = describeError(error).message
+    errorCode.value = ''
     requestId.value = error.requestId
   }
 }
@@ -294,8 +289,8 @@ async function openForm(row) {
       const { data } = await listUserOptions({ labId: row.labId })
       keeperOptions.value = data.items || []
     } catch (error) {
-      formError.value = '责任人候选加载失败：' + error.message
-      formCode.value = error.code
+      formError.value = '责任人候选加载失败：' + errorTextOf(error)
+      formCode.value = ''
     }
   }
 }
@@ -314,8 +309,8 @@ async function submitForm() {
     await reload(page.value)
     actionText.value = '已保存台账：' + form.code + '（库存未变，改库存请走入库或发放）'
   } catch (error) {
-    formError.value = error.message
-    formCode.value = error.code
+    formError.value = errorTextOf(error)
+    formCode.value = ''
   } finally {
     saving.value = false
   }

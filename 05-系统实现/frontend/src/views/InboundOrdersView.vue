@@ -15,10 +15,7 @@
         </label>
         <label class="filters__field" v-if="isAssetAdmin">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
@@ -35,6 +32,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="inbound-table">
         <thead>
           <tr>
@@ -68,6 +66,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="inbound" @change="reload" />
     </div>
@@ -126,9 +125,11 @@
 </template>
 
 <script setup>
+import { quantityError, textError } from '../utils/formValidation'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError } from '../api/http'
+import { errorTextOf } from '../api/errors'
 import ConsumableSelector from '../components/ConsumableSelector.vue'
 import { createInboundOrder, listInboundOrders } from '../api/inbound'
 import { listLabOptions } from '../api/labs'
@@ -199,7 +200,7 @@ function resetFilters() {
 async function loadOptions() {
   if (isAssetAdmin.value) {
     try {
-      const labs = await listLabOptions({ page: 1, size: 100 })
+      const labs = await listLabOptions()
       labOptions.value = labs.data.items || []
     } catch (error) {
       labOptions.value = []
@@ -225,8 +226,10 @@ async function submitForm() {
     formError.value = '请先选择入库品目'
     return
   }
+  formError.value = quantityError(form.quantity) || textError(form.source, '入库来源', 200)
+  if (!formError.value && form.remark.length > 500) formError.value = '备注不能超过 500 个字符'
+  if (formError.value || submitting.value) return
   submitting.value = true
-  formError.value = ''
   clearMessages()
   try {
     await createInboundOrder({
@@ -236,10 +239,10 @@ async function submitForm() {
     }, session.csrfToken)
     dialog.value = null
     await reload(1)
-    actionText.value = '已入库：库存已增加并生成一条正流水（单据、明细、库存、流水同事务提交）'
+    actionText.value = '入库成功，库存已更新，可在库存流水中查看。'
   } catch (error) {
     fail(error)
-    formError.value = errorText.value + (errorCode.value ? ' · ' + errorCode.value : '')
+    formError.value = errorTextOf(error)
   } finally {
     submitting.value = false
   }

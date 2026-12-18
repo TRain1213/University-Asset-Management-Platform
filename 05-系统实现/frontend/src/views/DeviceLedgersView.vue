@@ -15,19 +15,11 @@
         </label>
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           设备类别
-          <select v-model="filters.categoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="filters.categoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
@@ -42,6 +34,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="ledger-device-table">
         <thead>
           <tr>
@@ -90,6 +83,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" test-prefix="ledger-device" @change="reload" />
     </div>
@@ -130,6 +124,7 @@
 </template>
 
 <script setup>
+import { describeError, errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { listLedgerEntries, updateLedgerEntry } from '../api/ledger'
@@ -138,7 +133,7 @@ import { listUserOptions } from '../api/users'
 import { listDeviceCategoryOptions } from '../api/catalog'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { formatDateTime as timeText } from '../utils/format'
+import { DEVICE_STATUS_LABELS as STATUS_LABELS, formatDateTime as timeText } from '../utils/format'
 import { exportToExcelCsv } from '../utils/exportCsv'
 
 function exportExcel() {
@@ -189,14 +184,7 @@ const roleHint = computed(() =>
   isAssetAdmin.value ? '可维护全校实验室台账' : isSystemAdmin.value ? '系统管理员：全量只读' : '使用人员无台账权限',
 )
 
-const STATUS_LABELS = {
-  AVAILABLE: '可借',
-  REPAIRING: '维修中',
-  BORROWED: '借用中',
-  BORROWED_REPAIRING: '借用中·维修受限',
-  RETURN_PENDING: '待确认归还',
-  RETURN_PENDING_REPAIRING: '待确认归还·维修受限',
-}
+
 
 function statusLabel(value) {
   return STATUS_LABELS[value] || value
@@ -222,8 +210,8 @@ async function reload(next = page.value) {
     })
     applyPage(data, next)
   } catch (error) {
-    errorText.value = error.message
-    errorCode.value = error.code
+    errorText.value = describeError(error).message
+    errorCode.value = ''
     requestId.value = error.requestId
   }
 }
@@ -249,8 +237,8 @@ async function openForm(row) {
       const { data } = await listUserOptions({ labId: row.labId })
       keeperOptions.value = data.items || []
     } catch (error) {
-      formError.value = '责任人候选加载失败：' + error.message
-      formCode.value = error.code
+      formError.value = '责任人候选加载失败：' + errorTextOf(error)
+      formCode.value = ''
     }
   }
 }
@@ -270,8 +258,8 @@ async function submitForm() {
     actionText.value = '已保存台账：责任人 ' + (form.keeperId ? keeperOptions.value.find((u) => String(u.id) === form.keeperId)?.name || '已指定' : '不指定') +
       '，备注 ' + (form.note.trim() ? '已填写' : '已清空')
   } catch (error) {
-    formError.value = error.message
-    formCode.value = error.code
+    formError.value = errorTextOf(error)
+    formCode.value = ''
   } finally {
     saving.value = false
   }

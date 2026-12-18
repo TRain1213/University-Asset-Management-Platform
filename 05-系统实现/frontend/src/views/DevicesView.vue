@@ -2,7 +2,7 @@
   <div class="frame">
     <header class="topbar">
       <div class="topbar__left">
-        <span class="topbar__title">单件设备目录</span>
+        <span class="topbar__title">设备目录</span>
       </div>
       <div class="topbar__right">
 <template v-if="isUser">
@@ -12,7 +12,7 @@
             申请所选设备
           </button>
         </template>
-        <span v-else class="rolehint" data-test="device-readonly">只读（系统管理员全量）</span>
+        <span v-else-if="!canWrite" class="rolehint" data-test="device-readonly">只读（系统管理员全量）</span>
       </div>
     </header>
 
@@ -24,17 +24,11 @@
         </label>
         <label class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>设备类别</span>
-          <select v-model="filters.deviceCategoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="cat in categoryOptions" :key="cat.id" :value="cat.id">{{ cat.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.deviceCategoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>显示状态</span>
@@ -62,6 +56,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="device-table">
         <thead>
           <tr>
@@ -114,6 +109,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="device" @change="reload" />
     </main>
@@ -132,12 +128,7 @@
         <p class="dialog__hint">实验室：{{ editing ? editing.labName : (labLabel || '由当前管理员负责的实验室决定') }}（不可改归属）</p>
         <label class="field">
           <span>设备型号（型号所属类别自动带入）</span>
-          <select v-model="form.deviceModelId" data-test="dlg-model">
-            <option value="">请选择</option>
-            <option v-for="model in modelOptions" :key="model.id" :value="String(model.id)">
-              {{ model.name }}（类别 #{{ model.deviceCategoryId }}）
-            </option>
-          </select>
+          <OptionSelect v-model="form.deviceModelId" data-test="dlg-model" :options="modelOptions" label="型号" placeholder="请选择" :categories="categoryOptions" />
         </label>
         <p v-if="dialog === 'edit' && modelFrozen" class="dialog__hint dialog__hint--warn" data-test="dlg-model-frozen">
           该设备已有申请/借还/报修或维修历史，型号与派生类别已冻结，只能改其余主数据。
@@ -169,7 +160,7 @@
           <div class="kv__row"><dt>保管位置</dt><dd>{{ detail.storageLocation || '未维护' }}</dd></div>
           <div class="kv__row"><dt>出厂序列号</dt><dd>{{ detail.serialNo || '—' }}</dd></div>
           <div class="kv__row"><dt>购置/登记时间</dt><dd class="mono">{{ shortTime(detail.acquiredAt) || '—' }}</dd></div>
-          <div class="kv__row"><dt>显示状态</dt><dd>{{ STATUS_LABEL[detail.displayStatus] }}（{{ detail.displayStatus ?? '—' }}）</dd></div>
+          <div class="kv__row"><dt>显示状态</dt><dd>{{ STATUS_LABEL[detail.displayStatus] || '—' }}</dd></div>
           <div class="kv__row"><dt>借用状态</dt><dd>{{ detail.borrowState ?? '—' }}</dd></div>
           <div class="kv__row"><dt>维修限制</dt><dd>{{ detail.repairRestricted ? '受限（有未闭合报修）' : '无' }}</dd></div>
           <div class="kv__row"><dt>当前可借</dt><dd>{{ detail.canBorrow ? '可借' : '不可借' }}</dd></div>
@@ -185,24 +176,18 @@
 </template>
 
 <script setup>
+import { textError } from '../utils/formValidation'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { createDevice, getDevice, listDevices, removeDevice, updateDevice } from '../api/devices'
 import { listDeviceCategoryOptions, listDeviceModelOptions } from '../api/catalog'
 import { listLabOptions } from '../api/labs'
-import { describeError } from '../api/errors'
+import { describeError, errorTextOf } from '../api/errors'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { shortTime } from '../utils/format'
+import { DEVICE_STATUS_LABELS as STATUS_LABEL, shortTime } from '../utils/format'
 
-const STATUS_LABEL = {
-  AVAILABLE: '可借',
-  REPAIRING: '维修中',
-  BORROWED: '借用中',
-  BORROWED_REPAIRING: '借用中·维修受限',
-  RETURN_PENDING: '待归还确认',
-  RETURN_PENDING_REPAIRING: '待归还·维修受限',
-}
+
 
 const route = useRoute()
 const router = useRouter()
@@ -269,18 +254,18 @@ onMounted(async () => {
       const { data } = await getDevice(String(route.query.id))
       openDetail(data)
     } catch (error) {
-      errorText.value = error.message
-      errorCode.value = error.code
+      errorText.value = errorTextOf(error)
+      errorCode.value = ''
     }
   }
 })
 
 async function loadOptions() {
   const wants = []
-  wants.push(listLabOptions({ page: 1, size: 100 }).then(({ data }) => { labOptions.value = data.items }).catch(() => {}))
-  wants.push(listDeviceCategoryOptions({ page: 1, size: 100 }).then(({ data }) => { categoryOptions.value = data.items }).catch(() => {}))
+  wants.push(listLabOptions().then(({ data }) => { labOptions.value = data.items }).catch(() => {}))
+  wants.push(listDeviceCategoryOptions().then(({ data }) => { categoryOptions.value = data.items }).catch(() => {}))
   if (canWrite.value) {
-    wants.push(listDeviceModelOptions({ page: 1, size: 100 }).then(({ data }) => { modelOptions.value = data.items }).catch(() => {}))
+    wants.push(listDeviceModelOptions().then(({ data }) => { modelOptions.value = data.items }).catch(() => {}))
   }
   await Promise.all(wants)
 }
@@ -374,6 +359,10 @@ function openDetail(row) {
 }
 
 async function submitDialog() {
+  dialogError.value = (dialog.value === 'create' && textError(form.assetNo, '资产编号', 64))
+    || textError(form.name, '设备名称', 128)
+    || (!form.deviceModelId && '请选择设备型号') || ''
+  if (dialogError.value || submitting.value) return
   submitting.value = true
   dialogError.value = ''
   dialogCode.value = ''

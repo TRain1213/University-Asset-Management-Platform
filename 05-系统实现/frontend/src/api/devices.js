@@ -1,4 +1,4 @@
-// 单件设备接口（S18/S19/S20 的契约，S24 接入前端）。
+// 单件设备接口。
 // 写操作带 CSRF 与幂等键；查询参数一律走 URLSearchParams，空值不发。
 import { request, writeHeaders } from './http'
 

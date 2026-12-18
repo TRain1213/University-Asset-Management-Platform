@@ -45,6 +45,7 @@
 </template>
 
 <script setup>
+import { describeError } from '../api/errors'
 import { computed, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { roleLabel } from '../api/auth'
@@ -83,8 +84,8 @@ async function save() {
     const updated = await updateProfile(payload)
     savedText.value = '已保存：角色与状态未变（' + roleLabel(updated.role) + ' / ' + updated.status + '）'
   } catch (error) {
-    errorText.value = error.message || '保存失败'
-    errorCode.value = error.code || ''
+    errorText.value = describeError(error).message
+    errorCode.value = ''
     requestId.value = error.requestId || ''
     if (error.status === 401) router.replace({ name: 'login', query: { redirect: '/profile' } })
   } finally {
@@ -137,89 +138,6 @@ async function doLogout() {
 }
 
 /* ---- 与登录页统一的卡片 / 输入框 / 按钮 ---- */
-.auth__card {
-  padding: 36px 36px 30px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
-}
-
-.auth__brand {
-  margin: 0;
-  gap: 8px;
-  color: var(--accent);
-  font-weight: 600;
-}
-
-.auth__note {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: var(--muted);
-  line-height: 1.6;
-}
-
-.auth__title {
-  margin: 28px 0 20px;
-  font-size: 20px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-
-.auth__form {
-  gap: 16px;
-}
-
-.auth__field {
-  gap: 6px;
-}
-
-.auth__label {
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--ink-2);
-}
-
-.auth__input {
-  height: 40px;
-  padding: 0 12px;
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-sm);
-  background: var(--surface);
-  font-size: 14px;
-  transition: border-color 0.14s ease, box-shadow 0.14s ease;
-}
-
-.auth__input:hover {
-  border-color: #94a3b8;
-}
-
-.auth__input:focus {
-  outline: none;
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.auth__submit {
-  height: 40px;
-  margin-top: 6px;
-  border-radius: var(--radius-sm);
-  font-size: 14px;
-  font-weight: 500;
-  box-shadow: none;
-}
-
-.auth__submit:focus-visible {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--accent-ring);
-}
-
-.auth__switch {
-  margin: 4px 0 0;
-  padding-top: 16px;
-  border-top: 1px solid var(--line);
-  text-align: center;
-  font-size: 12.5px;
-}
 .facts {
   margin: 0 0 20px;
   background: var(--surface);

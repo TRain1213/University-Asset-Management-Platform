@@ -1,4 +1,4 @@
-// 归还接口（S26 登记 / S27 确认 / API-057 列表 / API-059 详情）。
+// 归还接口。
 // 登记与确认都是写操作：带 CSRF 与幂等键；重放由服务端按幂等键回放，前端不重试。
 import { request, writeHeaders } from './http'
 

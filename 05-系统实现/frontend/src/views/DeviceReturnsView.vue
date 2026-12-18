@@ -17,10 +17,7 @@
         </label>
         <label v-if="!isAssetAdmin" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>状态</span>
@@ -42,6 +39,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="return-table">
         <thead>
           <tr>
@@ -100,6 +98,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" test-prefix="return" @change="reload" />
     </main>

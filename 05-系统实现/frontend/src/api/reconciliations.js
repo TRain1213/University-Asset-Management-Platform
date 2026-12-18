@@ -1,4 +1,4 @@
-// 库存与流水净变动核对接口（S38，API-088）：只读，没有修正端点。
+// 库存与流水净变动核对接口：只读，没有修正端点。
 import { request } from './http'
 
 export function listStockReconciliations(params) {

@@ -31,10 +31,7 @@
         </label>
         <label class="filters__field" v-if="isSysAdmin">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
@@ -47,6 +44,7 @@
         <span v-if="requestId" class="banner__rid">请求号 {{ requestId }}</span>
       </p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="record-table">
         <thead>
           <tr>
@@ -84,6 +82,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" test-prefix="record" @change="reload" />
     </div>

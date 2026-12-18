@@ -46,6 +46,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="user-table">
         <thead>
           <tr>
@@ -88,6 +89,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="pager" v-if="total > 0">
         <span class="pager__info" data-test="pager-info">共 {{ total }} 条 · 第 {{ page }} / {{ totalPages }} 页</span>
@@ -116,10 +118,7 @@
           </label>
           <label class="field" v-if="form.role !== 'SYSTEM_ADMIN'">
             <span>实验室{{ form.role === 'ASSET_ADMIN' ? '（必填）' : '（不指定则不限）' }}</span>
-            <select v-model="form.labId" data-test="dlg-lab">
-              <option value="">（不指定）</option>
-              <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-            </select>
+            <OptionSelect v-model="form.labId" data-test="dlg-lab" :options="labOptions" label="实验室" placeholder="（不指定）" />
           </label>
           <label class="field"><span>联系方式（可空）</span><input v-model.trim="form.contact" data-test="dlg-contact" /></label>
         </template>
@@ -141,10 +140,7 @@
           </label>
           <label class="field" v-if="form.role !== 'SYSTEM_ADMIN'">
             <span>实验室{{ form.role === 'ASSET_ADMIN' ? '（必填）' : '（不指定则不限）' }}</span>
-            <select v-model="form.labId" data-test="dlg-lab">
-              <option value="">（不指定）</option>
-              <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-            </select>
+            <OptionSelect v-model="form.labId" data-test="dlg-lab" :options="labOptions" label="实验室" placeholder="（不指定）" />
           </label>
           <p class="dialog__hint">保存后该账号的全部旧会话会被撤销。</p>
         </template>
@@ -170,6 +166,7 @@
 </template>
 
 <script setup>
+import { errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { roleLabel } from '../api/auth'
 import { assignUser, createUser, listUsers, removeUser, resetUserPassword, setUserStatus, updateUser } from '../api/users'
@@ -319,8 +316,8 @@ async function submitDialog() {
     dialog.value = null
     await reload(page.value)
   } catch (error) {
-    dialogError.value = error.message || '提交失败'
-    dialogCode.value = error.code || ''
+    dialogError.value = errorTextOf(error)
+    dialogCode.value = ''
   } finally {
     submitting.value = false
   }

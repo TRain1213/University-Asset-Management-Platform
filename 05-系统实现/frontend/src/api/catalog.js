@@ -1,4 +1,5 @@
-// 分类与型号接口（S16）。三套各自独立：设备类别、耗材类别、设备型号不共用一个端点。
+import { loadOptionPages } from './optionPages'
+// 分类与型号接口。三套各自独立：设备类别、耗材类别、设备型号不共用一个端点。
 import { request, writeHeaders } from './http'
 
 function query(params) {
@@ -13,8 +14,8 @@ function query(params) {
 export function listDeviceCategories(params) {
   return request('/device-categories' + query(params))
 }
-export function listDeviceCategoryOptions(params) {
-  return request('/device-categories/options' + query(params))
+export function listDeviceCategoryOptions() {
+  return loadOptionPages('/device-categories/options')
 }
 export function createDeviceCategory(payload, csrfToken) {
   return request('/device-categories', { method: 'POST', body: payload, headers: writeHeaders(csrfToken) })
@@ -33,8 +34,8 @@ export function removeDeviceCategory(id, csrfToken) {
 export function listConsumableCategories(params) {
   return request('/consumable-categories' + query(params))
 }
-export function listConsumableCategoryOptions(params) {
-  return request('/consumable-categories/options' + query(params))
+export function listConsumableCategoryOptions() {
+  return loadOptionPages('/consumable-categories/options')
 }
 export function createConsumableCategory(payload, csrfToken) {
   return request('/consumable-categories', { method: 'POST', body: payload, headers: writeHeaders(csrfToken) })
@@ -53,8 +54,8 @@ export function removeConsumableCategory(id, csrfToken) {
 export function listDeviceModels(params) {
   return request('/device-models' + query(params))
 }
-export function listDeviceModelOptions(params) {
-  return request('/device-models/options' + query(params))
+export function listDeviceModelOptions() {
+  return loadOptionPages('/device-models/options')
 }
 export function createDeviceModel(payload, csrfToken) {
   return request('/device-models', { method: 'POST', body: payload, headers: writeHeaders(csrfToken) })

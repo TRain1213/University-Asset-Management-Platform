@@ -15,10 +15,7 @@
         </label>
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab" :disabled="isUser">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :disabled="isUser" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           状态
@@ -51,6 +48,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="repair-table">
         <thead>
           <tr>
@@ -87,6 +85,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="repair" @change="reload" />
     </div>

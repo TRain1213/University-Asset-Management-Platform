@@ -11,19 +11,11 @@
       <form class="filters" @submit.prevent="reload">
         <label class="filters__field">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部（按我的范围）</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部（按我的范围）" />
         </label>
         <label class="filters__field">
           设备类别
-          <select v-model="filters.deviceCategoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="filters.deviceCategoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">统计</button>
@@ -83,13 +75,14 @@
 </template>
 
 <script setup>
+import { describeError } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getDeviceStats } from '../api/stats'
 import { listLabOptions } from '../api/labs'
 import { listDeviceCategoryOptions } from '../api/catalog'
 import { session } from '../stores/session'
-import { formatDateTime as timeText } from '../utils/format'
+import { DEVICE_STATUS_LABELS as LABELS, formatDateTime as timeText } from '../utils/format'
 
 const router = useRouter()
 const stats = reactive({ asOf: '', total: 0, buckets: [] })
@@ -108,15 +101,7 @@ function barPercent(count) {
   return Math.round((Number(count || 0) / total) * 100)
 }
 
-// 展示态到「怎么读」的对照，跟设备列表同一套六桶，不新造第七个
-const LABELS = {
-  AVAILABLE: '可借（空闲）',
-  REPAIRING: '维修中 / 受限',
-  BORROWED: '借用中',
-  BORROWED_REPAIRING: '借用中且维修受限',
-  RETURN_PENDING: '待确认归还',
-  RETURN_PENDING_REPAIRING: '待确认归还且维修受限',
-}
+
 
 const HINTS = {
   AVAILABLE: '无有效借用、无未闭合报修，且实验室/型号/类别都启用',
@@ -162,8 +147,8 @@ async function reload() {
     stats.total = data.total
     stats.buckets = data.buckets
   } catch (error) {
-    errorText.value = error.message
-    errorCode.value = error.code
+    errorText.value = describeError(error).message
+    errorCode.value = ''
     requestId.value = error.requestId
   }
 }

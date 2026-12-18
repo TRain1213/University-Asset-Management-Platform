@@ -15,19 +15,11 @@
         </label>
         <label class="filters__field" v-if="!isUser">
           实验室
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="String(lab.id)">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           类别
-          <select v-model="filters.categoryId" data-test="filter-category">
-            <option value="">全部</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="filters.categoryId" data-test="filter-category" :options="categoryOptions" label="类别" placeholder="全部" />
         </label>
         <label class="filters__field">
           预警
@@ -60,6 +52,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="consumable-table">
         <thead>
           <tr>
@@ -105,6 +98,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" :size="size" test-prefix="consumable" @change="reload" />
     </div>
@@ -125,12 +119,7 @@
         </label>
         <label class="field">
           耗材类别
-          <select v-model="form.categoryId" data-test="form-category">
-            <option value="">请选择类别</option>
-            <option v-for="category in categoryOptions" :key="category.id" :value="String(category.id)">
-              {{ category.name }}
-            </option>
-          </select>
+          <OptionSelect v-model="form.categoryId" data-test="form-category" :options="categoryOptions" label="类别" placeholder="请选择类别" />
         </label>
         <label class="field">
           规格
@@ -191,6 +180,8 @@
 </template>
 
 <script setup>
+import { textError } from '../utils/formValidation'
+import { errorTextOf } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError } from '../api/http'
@@ -248,7 +239,7 @@ const roleHint = computed(() => {
 
 async function loadOptions() {
   try {
-    const result = await listConsumableCategoryOptions({ size: 100 })
+    const result = await listConsumableCategoryOptions()
     categoryOptions.value = result.data.items || []
   } catch (error) {
     categoryOptions.value = []
@@ -326,6 +317,14 @@ function openEdit(row) {
 }
 
 async function submitForm() {
+  formError.value = (!form.id && textError(form.code, '耗材编号', 64))
+    || textError(form.name, '耗材名称', 128)
+    || (!form.categoryId && '请选择耗材类别')
+    || textError(form.specification, '规格', 200)
+    || textError(form.unit, '计量单位', 20)
+    || (!/^\d+$/.test(form.warningThreshold) || !Number.isSafeInteger(Number(form.warningThreshold))
+      ? '预警阈值必须是非负整数' : '')
+  if (formError.value || submitting.value) return
   submitting.value = true
   formError.value = ''
   clearMessages()
@@ -387,8 +386,8 @@ onMounted(async () => {
       const { data } = await getConsumable(String(route.query.id))
       openDetail(data)
     } catch (error) {
-      errorText.value = error.message
-      errorCode.value = error.code
+      errorText.value = errorTextOf(error)
+      errorCode.value = ''
     }
   }
 })

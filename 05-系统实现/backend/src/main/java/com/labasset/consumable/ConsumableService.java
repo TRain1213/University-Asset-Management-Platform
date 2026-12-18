@@ -67,9 +67,9 @@ public class ConsumableService {
         if (keyword != null && keyword.length() > 100) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "关键词最多 100 个字符");
         }
-        Long labId = parseId(query.labId(), "labId");
-        Long consumableId = parseId(query.consumableId(), "consumableId");
-        Long categoryId = parseId(query.consumableCategoryId(), "consumableCategoryId");
+        Long labId = Ids.optionalCompactPositiveId(query.labId(), "labId");
+        Long consumableId = Ids.optionalCompactPositiveId(query.consumableId(), "consumableId");
+        Long categoryId = Ids.optionalCompactPositiveId(query.consumableCategoryId(), "consumableCategoryId");
         Boolean warningLow = parseWarning(query.warningState());
         Integer enabled = parseEnabledFilter(query.status());
 
@@ -110,7 +110,7 @@ public class ConsumableService {
         long labId = requireOwnLab(scope);
         // 与停用共用同一把实验室行锁：先持锁的赢，停用后提交的创建被拒
         labService.lockEnabledForNewBusiness(labId);
-        long categoryId = parseRequiredId(body.consumableCategoryId(), "consumableCategoryId");
+        long categoryId = Ids.requireCompactPositiveId(body.consumableCategoryId(), "consumableCategoryId");
         requireUsableCategory(categoryId);
         if (consumableMapper.countByItemCode(body.code().trim()) > 0) {
             throw new BusinessException(ErrorCode.DUPLICATE_IDENTIFIER, "耗材编号已存在");
@@ -158,7 +158,7 @@ public class ConsumableService {
             throw new BusinessException(ErrorCode.NOT_FOUND, "耗材不存在");
         }
 
-        long categoryId = parseRequiredId(body.consumableCategoryId(), "consumableCategoryId");
+        long categoryId = Ids.requireCompactPositiveId(body.consumableCategoryId(), "consumableCategoryId");
         long facts = readMapper.countDocumentFacts(consumableId);
         boolean unitChanged = !current.getUnit().equals(body.unit().trim());
         boolean specChanged = !current.getSpecification().equals(body.specification().trim());
@@ -312,17 +312,5 @@ public class ConsumableService {
             return 0;
         }
         throw new BusinessException(ErrorCode.VALIDATION_FAILED, "status 只能是 ENABLED 或 DISABLED");
-    }
-
-    private static Long parseId(String raw, String field) {
-        return Ids.optionalCompactPositiveId(raw, field);
-    }
-
-    private static long parseRequiredId(String raw, String field) {
-        Long value = parseId(raw, field);
-        if (value == null) {
-            throw new BusinessException(ErrorCode.VALIDATION_FAILED, field + " 必填");
-        }
-        return value;
     }
 }

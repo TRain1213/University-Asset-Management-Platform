@@ -5,7 +5,8 @@
         <span class="topbar__title">耗材领用申请与审核</span>
       </div>
       <div class="topbar__right">
-<span v-if="isAssetAdmin" class="rolehint" data-test="capply-admin-hint">全校实验室申请审核；审核不扣库，扣库在发放</span>
+        <span v-if="isAssetAdmin" class="rolehint" data-test="capply-admin-hint">全校实验室申请审核；审核不扣库，扣库在发放</span>
+        <span v-else-if="isUser" class="rolehint">我的申请与办理进度</span>
         <span v-else class="rolehint" data-test="capply-readonly">只读（系统管理员全量）</span>
       </div>
     </header>
@@ -18,10 +19,7 @@
         </label>
         <label v-if="!isAssetAdmin" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="capply-filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="capply-filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>审核状态</span>
@@ -62,6 +60,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="capply-page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="capply-table">
         <thead>
           <tr>
@@ -126,6 +125,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="pager">
         <button class="secondary" :disabled="page <= 1" data-test="capply-prev" @click="reload(page - 1)">上一页</button>
@@ -240,6 +240,7 @@
 </template>
 
 <script setup>
+import { quantityError, textError } from '../utils/formValidation'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import {
@@ -255,7 +256,7 @@ import { listLabOptions } from '../api/labs'
 import { describeError, errorTextOf } from '../api/errors'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { shortTime } from '../utils/format'
+import { REVIEW_LABEL, shortTime } from '../utils/format'
 
 const PROGRESS_LABEL = {
   WAIT_REVIEW: '待审核',
@@ -263,7 +264,6 @@ const PROGRESS_LABEL = {
   WAIT_ISSUE: '待发放',
   ISSUED: '已发放',
 }
-const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
 
 const route = useRoute()
 
@@ -315,7 +315,7 @@ onMounted(async () => {
 
 async function loadLabOptions() {
   try {
-    const { data } = await listLabOptions({ page: 1, size: 100 })
+    const { data } = await listLabOptions()
     labOptions.value = data.items
   } catch (error) {
     labOptions.value = []
@@ -408,10 +408,8 @@ async function submitCreate() {
     dialogError.value = '请先选择品目'
     return
   }
-  if (!createForm.purpose.trim()) {
-    dialogError.value = '请填写领用用途'
-    return
-  }
+  dialogError.value = quantityError(createForm.quantity) || textError(createForm.purpose, '领用用途')
+  if (dialogError.value || submitting.value) return
   submitting.value = true
   try {
     const { data } = await createConsumableApplication(
@@ -441,10 +439,8 @@ function openReview(row) {
 
 async function submitReview() {
   dialogError.value = ''
-  if (!reviewForm.opinion.trim()) {
-    dialogError.value = '请填写审核意见'
-    return
-  }
+  dialogError.value = textError(reviewForm.opinion, '审核意见')
+  if (dialogError.value || submitting.value) return
   submitting.value = true
   try {
     const { data } = await reviewConsumableApplication(

@@ -49,6 +49,7 @@
         <span class="muted">· 只统计本人可看的事件</span>
       </div>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="history-table">
         <thead>
           <tr>
@@ -87,6 +88,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="pager">
         <button class="secondary" :disabled="page <= 1 || loading" data-test="history-prev" @click="reload(page - 1)">上一页</button>
@@ -132,6 +134,7 @@
 </template>
 
 <script setup>
+import { describeError } from '../api/errors'
 import { computed, onMounted, reactive, ref } from 'vue'
 import { session } from '../stores/session'
 import { ApiError } from '../api/http'
@@ -245,9 +248,9 @@ async function reload(target = 1) {
     rows.value = []
     total.value = 0
     totalPages.value = 0
-    errorText.value = error.message || '查询失败'
+    errorText.value = describeError(error).message
     if (error instanceof ApiError) {
-      errorCode.value = error.code || ''
+      errorCode.value = ''
       requestId.value = error.requestId || ''
     }
   } finally {

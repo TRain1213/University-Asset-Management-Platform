@@ -17,10 +17,7 @@
         </label>
         <label v-if="!isAssetAdmin" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="issue-filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="issue-filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="issue-filter-submit">查询</button>
@@ -33,6 +30,7 @@
         <span class="banner__rid">请求号 {{ requestId || '无服务端请求号' }}</span>
       </p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="issue-table">
         <thead>
           <tr>
@@ -82,6 +80,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <div class="pager">
         <button class="secondary" :disabled="page <= 1" data-test="issue-prev" @click="reload(page - 1)">上一页</button>
@@ -177,7 +176,7 @@ onMounted(async () => {
 
 async function loadLabOptions() {
   try {
-    const { data } = await listLabOptions({ page: 1, size: 100 })
+    const { data } = await listLabOptions()
     labOptions.value = data.items
   } catch (error) {
     labOptions.value = []

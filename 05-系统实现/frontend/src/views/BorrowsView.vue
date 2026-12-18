@@ -17,10 +17,7 @@
         </label>
         <label v-if="!isUser" class="filters__field">
           <span>实验室</span>
-          <select v-model="filters.labId" data-test="filter-lab">
-            <option value="">全部</option>
-            <option v-for="lab in labOptions" :key="lab.id" :value="lab.id">{{ lab.name }}</option>
-          </select>
+          <OptionSelect v-model="filters.labId" data-test="filter-lab" :options="labOptions" label="实验室" placeholder="全部" />
         </label>
         <label class="filters__field">
           <span>归还状态</span>
@@ -43,6 +40,7 @@
       </p>
       <p v-if="actionText" class="banner banner--ok" data-test="page-action">{{ actionText }}</p>
 
+      <div class="table-scroll" tabindex="0">
       <table class="table" data-test="borrow-table">
         <thead>
           <tr>
@@ -97,6 +95,7 @@
           </tr>
         </tbody>
       </table>
+      </div>
 
       <AppPagination :page="page" :total="total" test-prefix="borrow" @change="reload" />
     </main>
@@ -142,7 +141,7 @@
           <div><dt>预计归还</dt><dd class="mono">{{ shortTime(pick.expectedReturnAt) }}</dd></div>
           <div><dt>确认归还时间</dt><dd class="mono">{{ shortTime(pick.endedAt) }}</dd></div>
           <div><dt>借用状态</dt><dd>{{ STATE_LABEL[pick.state] || pick.state }}</dd></div>
-          <div><dt>设备当前状态</dt><dd>{{ DISPLAY_STATUS_LABEL[pick.displayStatus] || pick.displayStatus }} / 可借：{{ pick.canBorrow ? '是' : '否' }}</dd></div>
+          <div><dt>设备当前状态</dt><dd>{{ displayStatusText(pick.displayStatus) }} / 可借：{{ pick.canBorrow ? '是' : '否' }}</dd></div>
           <div><dt>维修限制</dt><dd>{{ pick.repairRestricted ? '受限' : '无' }}</dd></div>
           <div><dt>归还记录</dt><dd class="mono">{{ pick.returnId || '尚无' }}</dd></div>
         </dl>
@@ -163,18 +162,9 @@ import { registerDeviceReturn } from '../api/deviceReturns'
 import { listLabOptions } from '../api/labs'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { shortTimeDash as shortTime } from '../utils/format'
+import { displayStatusText, shortTimeDash as shortTime } from '../utils/format'
 
 const STATE_LABEL = { BORROWED: '在用', RETURN_PENDING: '待确认归还', RETURNED: '已归还' }
-const DISPLAY_STATUS_LABEL = {
-  AVAILABLE: '可借',
-  BORROWED: '已借出',
-  RETURN_PENDING: '归还待确认',
-  REPAIRING: '维修中',
-  BORROWED_REPAIRING: '借出且维修中',
-  RETURN_PENDING_REPAIRING: '归待确认且维修中',
-  DISABLED: '已停用',
-}
 const route = useRoute()
 const router = useRouter()
 

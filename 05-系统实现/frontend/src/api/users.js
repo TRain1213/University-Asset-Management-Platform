@@ -1,4 +1,4 @@
-// 人员管理接口（S14）。写操作都要带 CSRF 与幂等键：
+// 人员管理接口。写操作都要带 CSRF 与幂等键：
 // 幂等键由浏览器生成一次性 UUID，重试同一个逻辑请求时应该复用同一个键。
 import { request, writeHeaders } from './http'
 

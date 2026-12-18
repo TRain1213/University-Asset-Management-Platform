@@ -33,19 +33,20 @@ export function roleText(role) {
   return isAdminRole(role) ? '管理员' : '使用人员'
 }
 
-const DISPLAY_STATUS_CN = {
+export const REVIEW_LABEL = { PENDING: '待审核', APPROVED: '已通过', REJECTED: '已驳回' }
+
+export const DEVICE_STATUS_LABELS = {
   AVAILABLE: '可借',
-  BORROWED: '已借出',
-  RETURN_PENDING: '归还待确认',
   REPAIRING: '维修中',
-  BORROWED_REPAIRING: '借出且维修中',
-  RETURN_PENDING_REPAIRING: '归待确认且维修中',
-  DISABLED: '已停用',
+  BORROWED: '借用中',
+  BORROWED_REPAIRING: '借用中·维修受限',
+  RETURN_PENDING: '待确认归还',
+  RETURN_PENDING_REPAIRING: '待确认归还·维修受限',
 }
 
 export function displayStatusText(status) {
   if (!status) return '—'
-  return DISPLAY_STATUS_CN[status] || status
+  return status === 'DISABLED' ? '已停用' : DEVICE_STATUS_LABELS[status] || status
 }
 
 const RECORD_TYPE_CN = {

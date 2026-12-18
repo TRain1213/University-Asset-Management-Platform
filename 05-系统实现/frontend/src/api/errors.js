@@ -1,4 +1,4 @@
-// 错误码适配与提示文案（S02-2）。
+// 错误码适配与提示文案。
 // 后端以 OpenAPI 的 errorCodesByHttp 为准（25 码）；页面侧原型词表只做适配，不另造协议。
 import { ApiError } from './http'
 
@@ -47,6 +47,12 @@ const FIELD_CN = {
   resultDescription: '维修说明',
   repairerName: '维修人',
   purpose: '用途',
+  source: '入库来源',
+  opinion: '审核意见',
+  specification: '规格',
+  unit: '计量单位',
+  name: '名称',
+  code: '编号',
   remark: '备注',
   quantity: '数量',
   warningThreshold: '预警阈值',
@@ -91,7 +97,7 @@ function simplifyMessage(raw) {
 // 把任意异常折算成界面可直接用的三件套：文案、错误码、服务端请求号。
 export function describeError(error) {
   if (!(error instanceof ApiError)) {
-    return { message: '未知错误', code: '', requestId: '' }
+    return { message: '操作未完成，请刷新后重试', code: '', requestId: '' }
   }
 
   if (error.kind === 'timeout') {
