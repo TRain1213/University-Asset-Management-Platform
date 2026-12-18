@@ -42,6 +42,16 @@
         <span class="muted">· 六桶合计 {{ bucketSum }} 台</span>
       </div>
 
+      <div v-if="stats.buckets.length" class="chart" data-test="stats-device-chart">
+        <div v-for="bucket in stats.buckets" :key="'bar-' + bucket.displayStatus" class="chart__row">
+          <span class="chart__label">{{ label(bucket.displayStatus) }}</span>
+          <div class="chart__track">
+            <div class="chart__fill" :style="{ width: barPercent(bucket.count) + '%' }"></div>
+          </div>
+          <span class="chart__val">{{ bucket.count }} ({{ barPercent(bucket.count) }}%)</span>
+        </div>
+      </div>
+
       <div class="cards">
         <div
           v-for="bucket in stats.buckets"
@@ -90,11 +100,13 @@ const errorText = ref('')
 const errorCode = ref('')
 const requestId = ref('')
 
-const isSystemAdmin = computed(() => false)
-const roleHint = computed(() =>
-  isSystemAdmin.value ? '系统管理员：全量分布' : '资产管理员：仅本实验室',
-)
+const roleHint = computed(() => '资产管理员：全校设备分布')
 const bucketSum = computed(() => stats.buckets.reduce((sum, bucket) => sum + Number(bucket.count || 0), 0))
+function barPercent(count) {
+  const total = Number(stats.total || 0)
+  if (total <= 0) return 0
+  return Math.round((Number(count || 0) / total) * 100)
+}
 
 // 展示态到「怎么读」的对照，跟设备列表同一套六桶，不新造第七个
 const LABELS = {
@@ -223,4 +235,157 @@ onMounted(async () => {
 .card__link:hover {
   text-decoration: underline;
 }
-</style>
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 10px;
+}
+.chart__row {
+  display: grid;
+  grid-template-columns: 110px 1fr 84px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink);
+  font-weight: 500;
+}
+.chart__track {
+  height: 10px;
+  background: var(--bg-subtle, #eef2f6);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.chart__fill {
+  height: 100%;
+  background: var(--accent, #0f766e);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.chart__val {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 质感优化：汇总条与横向条形图 ---- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.summary strong {
+  margin: 0 2px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.summary .muted {
+  margin-left: 6px;
+  font-size: 12px;
+}
+.chart {
+  margin-bottom: 0;
+  padding: 16px 20px;
+  gap: 12px;
+  box-shadow: none;
+}
+.chart__row {
+  gap: 14px;
+  min-height: 22px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__track {
+  height: 8px;
+  background: #eef2f6;
+  border-radius: 4px;
+}
+.chart__fill {
+  min-width: 2px;
+  border-radius: 4px;
+}
+.chart__val {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 12.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}.chart__row {
+  grid-template-columns: 96px 1fr 96px;
+}
+.cards {
+  gap: 16px;
+}
+.card {
+  position: relative;
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  padding: 18px 20px 16px;
+  gap: 6px;
+}
+.card::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 24px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--accent);
+}
+.card:hover {
+  border-color: var(--line-strong);
+}
+.card__name {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--muted);
+}
+.card__count {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.card__hint {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.card__link {
+  justify-self: start;
+  margin-top: 2px;
+  padding-top: 10px;
+  width: 100%;
+  border-top: 1px solid #edf1f5;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--accent);
+  text-decoration: none;
+}
+.card__link:hover {
+  color: var(--accent-active);
+}</style>

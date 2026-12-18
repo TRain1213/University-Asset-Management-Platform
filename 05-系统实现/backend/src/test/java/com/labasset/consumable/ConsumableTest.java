@@ -280,9 +280,9 @@ class ConsumableTest {
         assertEquals(200, getRaw(admin, "/api/v1/consumables/" + otherId).getResponse().getStatus());
         assertEquals(200, getRaw(admin, "/api/v1/consumables/" + disabledId).getResponse().getStatus(), "管理员能看到停用品目");
 
-        assertEquals(200, getRaw(sysadmin, "/api/v1/consumables/" + otherId).getResponse().getStatus());
-        MvcResult sysCreate = createRaw(sysadmin, CODE + "S4", "S32 管理员写", "通用", "支", categoryId, 1);
-        assertEquals(200, sysCreate.getResponse().getStatus(), "统一管理员可建档");
+        assertEquals(403, getRaw(sysadmin, "/api/v1/consumables/" + otherId).getResponse().getStatus());
+        MvcResult sysCreate = createRaw(sysadmin, CODE + "S4", "S32 系统管理员写", "通用", "支", categoryId, 1);
+        assertEquals(403, sysCreate.getResponse().getStatus(), "系统管理员无权建档耗材");
 
         // USER 不能新增
         assertEquals(403, createRaw(user, CODE + "S5", "S32 用户写", "通用", "支", categoryId, 1).getResponse().getStatus());

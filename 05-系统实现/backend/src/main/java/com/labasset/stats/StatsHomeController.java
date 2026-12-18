@@ -36,9 +36,10 @@ public class StatsHomeController {
                                    @RequestParam(required = false) String endAt,
                                    @RequestParam(required = false) String labId,
                                    @RequestParam(required = false) String consumableId,
+                                   @RequestParam(required = false) String itemCode,
                                    @RequestParam(required = false) String categoryId,
                                    HttpServletRequest request) {
-        ItemStatsView body = itemStatsService.items(scope(request), startAt, endAt, labId, consumableId, categoryId);
+        ItemStatsView body = itemStatsService.items(scope(request), startAt, endAt, labId, consumableId, itemCode, categoryId);
         return ApiResponses.ok(body.rows().size(), body, request);
     }
 

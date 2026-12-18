@@ -218,7 +218,7 @@ class ConsumableApplyTest {
         assertEquals(409, review(admin, rejectId, "APPROVED", "再改一次", UUID.randomUUID().toString()).getResponse().getStatus(), "单次不可重写");
         assertEquals(409, review(otherAdmin, rejectId, "APPROVED", "已审单据冲突", UUID.randomUUID().toString()).getResponse().getStatus(), "统一管理员：已审单据冲突");
         assertEquals(403, review(user, rejectId, "APPROVED", "自己审", UUID.randomUUID().toString()).getResponse().getStatus());
-        assertEquals(409, review(sysadmin, rejectId, "APPROVED", "已审单据冲突", UUID.randomUUID().toString()).getResponse().getStatus());
+        assertEquals(403, review(sysadmin, rejectId, "APPROVED", "系统管理员越权审", UUID.randomUUID().toString()).getResponse().getStatus());
 
         long concurrentId = createApply(user, consumableId, 5, "S34 并发审核");
         ExecutorService pool = Executors.newFixedThreadPool(6);
@@ -269,8 +269,7 @@ class ConsumableApplyTest {
         assertTrue(adminPage.path("total").asLong() >= 3, "统一管理员看到全部单据");
         assertTrue(getJson(otherAdmin, "/api/v1/consumable-applications").path("total").asLong() >= 3, "统一管理员全量可见");
 
-        JsonNode sysPage = getJson(sysadmin, "/api/v1/consumable-applications");
-        assertTrue(sysPage.path("total").asLong() >= 3, "统一管理员全量可见");
+        assertEquals(403, getRaw(sysadmin, "/api/v1/consumable-applications").getResponse().getStatus(), "系统管理员无权看耗材申请");
 
         String applyNo = getJson(user, "/api/v1/consumable-applications/" + mine).path("applyNo").asText();
         JsonNode byNo = getJson(user, "/api/v1/consumable-applications", "q", applyNo);

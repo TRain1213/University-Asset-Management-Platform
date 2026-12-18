@@ -353,22 +353,27 @@ body {
 /* ---- 状态提示条 ---- */
 .banner {
   margin: 0;
-  padding: 10px 14px;
+  padding: 11px 16px;
   font-size: 13px;
   line-height: 1.6;
   border-radius: var(--radius);
+  background: var(--surface);
   border: 1px solid var(--line);
+  border-left: 3px solid var(--accent);
+  color: var(--ink-2);
 }
 
 .banner--error {
   background: var(--err-bg);
   border-color: var(--err-border);
+  border-left-color: var(--err-text);
   color: var(--err-text);
 }
 
 .banner--ok {
   background: var(--ok-bg);
   border-color: var(--ok-border);
+  border-left-color: var(--ok-text);
   color: var(--ok-text);
 }
 
@@ -525,14 +530,25 @@ body {
 .tag {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 2px 9px;
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
   font-size: 12px;
   font-weight: 500;
   line-height: 1.4;
   border-radius: 999px;
   white-space: nowrap;
   border: 1px solid transparent;
+}
+
+.pill::before,
+.tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: 0 0 6px;
 }
 
 .pill--on,
@@ -910,4 +926,252 @@ body {
 
 .auth__switch a:hover {
   text-decoration: underline;
+}
+
+/* ============================================================
+   质感优化层（克制 · 清爽 · 企业级后台）
+   仅做覆盖，不改变类名与结构
+   ============================================================ */
+
+/* 去除毛玻璃，保持纯色表面 */
+.topbar {
+  background: var(--surface);
+  backdrop-filter: none;
+}
+
+.mask {
+  background: rgba(15, 23, 42, 0.38);
+  backdrop-filter: none;
+}
+
+.content {
+  gap: 18px;
+}
+
+/* ---- 表格：轻表头、舒适行高、行悬停、数字等宽 ---- */
+.table {
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.table th {
+  height: 40px;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+  background: #fafbfc;
+  border-bottom: 1px solid var(--line);
+}
+
+.table td {
+  height: 46px;
+  padding: 8px 14px;
+  line-height: 1.5;
+  color: var(--ink-2);
+  border-bottom: 1px solid #edf1f5;
+  font-variant-numeric: tabular-nums;
+  transition: background-color 0.12s ease;
+}
+
+.table tbody tr:hover td {
+  background: #f5f9f9;
+}
+
+.table--compact th {
+  height: 34px;
+  padding: 0 10px;
+}
+
+.table--compact td {
+  height: 38px;
+  padding: 6px 10px;
+}
+
+.table .num,
+.table td.num,
+.table th.num,
+.mono {
+  font-variant-numeric: tabular-nums;
+}
+
+.table th.num,
+.table td.num {
+  text-align: right;
+}
+
+.table td.table__actions {
+  white-space: nowrap;
+}
+
+.table td.table__actions .link + .link {
+  margin-left: 4px;
+}
+
+/* ---- 筛选条：统一对齐与控件高度 ---- */
+.filters {
+  gap: 12px 16px;
+  align-items: flex-end;
+  padding: 14px 16px;
+  box-shadow: none;
+}
+
+.filters__field {
+  gap: 6px;
+  color: var(--muted);
+}
+
+.filters__field > input,
+.filters__field > select {
+  height: 34px;
+  border-color: var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.filters__field > input:hover,
+.filters__field > select:hover {
+  border-color: var(--line-strong);
+}
+
+.filters__field > input:focus,
+.filters__field > select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.filters__field--check {
+  height: 34px;
+  align-self: flex-end;
+}
+
+.filters__actions,
+.filters__end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 34px;
+}
+
+.filters .primary,
+.filters .secondary {
+  height: 34px;
+}
+
+/* ---- 按钮层级：主 / 次 / 文字 ---- */
+.primary,
+.secondary {
+  height: 34px;
+  padding: 0 14px;
+  font-weight: 500;
+}
+
+.primary {
+  box-shadow: none;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible,
+.link:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+.secondary {
+  border-color: var(--line-strong);
+  color: var(--ink-2);
+}
+
+.secondary:hover:not(:disabled) {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.link {
+  border-radius: 4px;
+  font-weight: 500;
+}
+
+.link:hover {
+  text-decoration: none;
+  color: var(--accent-active);
+}
+
+/* ---- 卡片 / 弹窗 ---- */
+.notice {
+  box-shadow: none;
+  background: var(--surface);
+}
+
+.dialog {
+  padding: 24px;
+  gap: 16px;
+  border-radius: 10px;
+  box-shadow: 0 16px 40px -12px rgba(15, 23, 42, 0.22), 0 0 0 1px rgba(15, 23, 42, 0.05);
+}
+
+.dialog__title {
+  font-size: 16px;
+  padding-bottom: 14px;
+}
+
+.dialog__actions {
+  padding-top: 16px;
+}
+
+.field {
+  gap: 6px;
+}
+
+.field input,
+.field select,
+.field textarea {
+  border-radius: var(--radius-sm);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+}
+
+.field input:hover,
+.field select:hover,
+.field textarea:hover {
+  border-color: var(--line-strong);
+}
+
+.field input:focus,
+.field select:focus,
+.field textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-ring);
+}
+
+/* ---- 状态胶囊：带色点，提升辨识度 ---- */
+.pill,
+.tag {
+  gap: 6px;
+  height: 22px;
+  padding: 0 9px;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 999px;
+  background: currentColor;
+  opacity: 0.85;
+}
+
+.pill--off::before {
+  opacity: 0.5;
+}
+
+.pager {
+  padding: 2px;
 }

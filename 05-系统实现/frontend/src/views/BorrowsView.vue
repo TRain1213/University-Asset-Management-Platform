@@ -115,8 +115,8 @@
           <input value="1" readonly data-test="return-quantity" />
         </label>
         <label class="field">
-          <span>归还说明（可空，最多 500 字）</span>
-          <textarea v-model.trim="form.note" rows="3" data-test="return-note" placeholder="例如：外观完好"></textarea>
+          <span>归还说明（必填，最多 500 字）</span>
+          <textarea v-model.trim="form.note" rows="3" maxlength="500" required data-test="return-note" placeholder="例如：外观完好"></textarea>
         </label>
         <p v-if="formError" class="banner banner--error" data-test="return-error">{{ formError }}</p>
         <div class="dialog__actions">
@@ -138,11 +138,11 @@
           <div><dt>实验室</dt><dd>{{ pick.device.labName }}</dd></div>
           <div><dt>借用人</dt><dd>{{ pick.borrower && pick.borrower.name }}</dd></div>
           <div><dt>借出办理人</dt><dd>{{ pick.lender && pick.lender.name }}</dd></div>
-          <div><dt>借出时间</dt><dd class="mono">{{ pick.borrowedAt }}</dd></div>
-          <div><dt>预计归还</dt><dd class="mono">{{ pick.expectedReturnAt || '—' }}</dd></div>
-          <div><dt>确认归还时间</dt><dd class="mono">{{ pick.endedAt || '—' }}</dd></div>
+          <div><dt>借出时间</dt><dd class="mono">{{ shortTime(pick.borrowedAt) }}</dd></div>
+          <div><dt>预计归还</dt><dd class="mono">{{ shortTime(pick.expectedReturnAt) }}</dd></div>
+          <div><dt>确认归还时间</dt><dd class="mono">{{ shortTime(pick.endedAt) }}</dd></div>
           <div><dt>借用状态</dt><dd>{{ STATE_LABEL[pick.state] || pick.state }}</dd></div>
-          <div><dt>设备当前状态</dt><dd>{{ pick.displayStatus }} / 可借 {{ pick.canBorrow ? '是' : '否' }}</dd></div>
+          <div><dt>设备当前状态</dt><dd>{{ DISPLAY_STATUS_LABEL[pick.displayStatus] || pick.displayStatus }} / 可借：{{ pick.canBorrow ? '是' : '否' }}</dd></div>
           <div><dt>维修限制</dt><dd>{{ pick.repairRestricted ? '受限' : '无' }}</dd></div>
           <div><dt>归还记录</dt><dd class="mono">{{ pick.returnId || '尚无' }}</dd></div>
         </dl>
@@ -166,6 +166,15 @@ import { useListPage } from '../composables/useListPage'
 import { shortTimeDash as shortTime } from '../utils/format'
 
 const STATE_LABEL = { BORROWED: '在用', RETURN_PENDING: '待确认归还', RETURNED: '已归还' }
+const DISPLAY_STATUS_LABEL = {
+  AVAILABLE: '可借',
+  BORROWED: '已借出',
+  RETURN_PENDING: '归还待确认',
+  REPAIRING: '维修中',
+  BORROWED_REPAIRING: '借出且维修中',
+  RETURN_PENDING_REPAIRING: '归待确认且维修中',
+  DISABLED: '已停用',
+}
 const route = useRoute()
 const router = useRouter()
 
@@ -197,10 +206,10 @@ const filters = reactive({ q: '', state: '', labId: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
 const isUser = computed(() => role.value === 'USER')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const roleHint = computed(() => {
   if (isUser.value) return '只显示本人借用；登记归还在本页'
-  if (isAssetAdmin.value) return '本实验室全部借用；归还确认在「设备归还记录」'
+  if (isAssetAdmin.value) return '查看全校借用记录，归还确认请前往「设备归还记录」'
   return '全部实验室只读；不能登记或确认'
 })
 
@@ -274,11 +283,15 @@ function openRegister(row) {
 
 async function submitRegister() {
   if (!pick.value) return
+  if (!form.note) {
+    formError.value = '请填写归还说明（例如：外观完好或具体损坏情况）'
+    return
+  }
   submitting.value = true
   formError.value = ''
   clearMessages()
   try {
-    const payload = { borrowId: pick.value.id, conditionNote: form.note || '外观完好' }
+    const payload = { borrowId: pick.value.id, conditionNote: form.note }
     await registerDeviceReturn(payload, session.csrfToken)
     dialog.value = null
     await reload(page.value)

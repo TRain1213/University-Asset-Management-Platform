@@ -82,14 +82,6 @@ public class ConsumableService {
             if (labId != null) {
                 scopeLabId = labId;
             }
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-            if (labId != null && !labId.equals(scopeLabId)) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "实验室不存在");
-            }
         } else {
             scopeLabId = labId;
         }
@@ -214,11 +206,6 @@ public class ConsumableService {
         boolean userVisibleOnly = false;
         if (isUser(scope)) {
             userVisibleOnly = true;
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
         }
         ConsumableRow row = readMapper.find(consumableId, scopeLabId, userVisibleOnly);
         if (row == null) {

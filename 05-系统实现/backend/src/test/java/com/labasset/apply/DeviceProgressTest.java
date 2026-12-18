@@ -170,10 +170,10 @@ class DeviceProgressTest {
         assertTrue(traced.path("audit").path("reviewedAt").asText().endsWith("Z"));
         assertEquals(userId(user, applyId), traced.path("applicant").path("userId").asText());
 
-        // 统一管理员：可看可操作；此处单据已审核，重复审核报 409
+        // 系统管理员：不参与设备申请审核业务（403）
         Login sysAdmin = registerAs(PREFIX + "s" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        assertEquals("APPROVED", detailAs(sysAdmin, applyId).path("reviewStatus").asText());
-        assertEquals(409, review(sysAdmin, applyId, "REJECTED", "重复审核冲突").getResponse().getStatus());
+        assertEquals(403, getDetail(sysAdmin, applyId).getResponse().getStatus());
+        assertEquals(403, review(sysAdmin, applyId, "REJECTED", "越权审核").getResponse().getStatus());
 
         // 另一位管理员：同样可见
         long otherLab = insertLab(CODE + "L9", 1);

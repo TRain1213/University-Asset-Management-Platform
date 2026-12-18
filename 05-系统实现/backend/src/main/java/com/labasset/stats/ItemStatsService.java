@@ -39,18 +39,11 @@ public class ItemStatsService {
     }
 
     public ItemStatsView items(AccessScope scope, String startAt, String endAt,
-                               String labId, String consumableId, String categoryId) {
-        Long scopeLabId;
-        if (scope.isSystemAdmin()) {
-            scopeLabId = null;
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        } else {
+                               String labId, String consumableId, String itemCode, String categoryId) {
+        if (!scope.isAdmin()) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员没有领用统计权限");
         }
+        Long scopeLabId = null;
 
         if (startAt == null || startAt.isBlank() || endAt == null || endAt.isBlank()) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED, "startAt 与 endAt 必须成对提供");
@@ -62,7 +55,8 @@ public class ItemStatsService {
         }
 
         List<ItemStatsRow> rows = statsMapper.sumIssued(from, to, scopeLabId,
-                idOrNull(labId, "labId"), idOrNull(consumableId, "consumableId"), idOrNull(categoryId, "categoryId"));
+                idOrNull(labId, "labId"), idOrNull(consumableId, "consumableId"),
+                itemCode == null || itemCode.isBlank() ? null : itemCode.trim(), idOrNull(categoryId, "categoryId"));
         if (rows.size() > maxRows) {
             throw new BusinessException(ErrorCode.VALIDATION_FAILED,
                     "结果超过 " + maxRows + " 行，请缩小实验室/类别或区间范围");
@@ -70,7 +64,7 @@ public class ItemStatsService {
 
         List<ItemStatsItemView> items = new ArrayList<>(rows.size());
         for (ItemStatsRow row : rows) {
-            items.add(new ItemStatsItemView(row.getConsumableId(), row.getName(), row.getSpecification(), row.getUnit(),
+            items.add(new ItemStatsItemView(row.getConsumableId(), row.getItemCode(), row.getName(), row.getSpecification(), row.getUnit(),
                     row.getLabId() == null ? 0 : row.getLabId(), row.getLabNameSnapshot(),
                     row.getCategoryId() == null ? 0 : row.getCategoryId(), row.getCategoryNameSnapshot(),
                     row.getCurrentStock() == null ? 0 : row.getCurrentStock(),

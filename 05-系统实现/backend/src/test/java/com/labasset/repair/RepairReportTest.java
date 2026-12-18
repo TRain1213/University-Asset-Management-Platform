@@ -314,9 +314,9 @@ class RepairReportTest {
                         .cookie(new Cookie(AuthCookies.SESSION, user.token)))
                 .andReturn().getResponse().getStatus());
 
-        // 统一管理员：全部报修均可见
+        // 资产管理员全量可见，系统管理员无权访问（403）
         assertEquals(2, getJson(admin, "/api/v1/repair-reports").path("total").asInt());
-        assertEquals(2, getJson(system, "/api/v1/repair-reports").path("total").asInt());
+        assertEquals(403, mvc.perform(get("/api/v1/repair-reports").cookie(new Cookie(AuthCookies.SESSION, system.token))).andReturn().getResponse().getStatus());
         jdbc.update("UPDATE sys_lab SET lab_code = ? WHERE id = ?", CODE + "LAB3", otherLabId);
         Login otherAdmin = registerAs(PREFIX + "a" + UUID.randomUUID().toString().substring(0, 4), "ASSET_ADMIN", otherLabId);
         assertEquals(2, getJson(otherAdmin, "/api/v1/repair-reports").path("total").asInt());

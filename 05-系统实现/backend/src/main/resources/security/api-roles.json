@@ -63,8 +63,7 @@
       "method": "GET",
       "path": "/borrows",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -73,8 +72,7 @@
       "path": "/borrows/{borrowId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -92,8 +90,7 @@
       "path": "/consumable-applications",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -110,8 +107,7 @@
       "path": "/consumable-applications/{applyId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -119,8 +115,7 @@
       "method": "POST",
       "path": "/consumable-applications/{applyId}/issue",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -128,8 +123,7 @@
       "method": "POST",
       "path": "/consumable-applications/{applyId}/review",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -137,8 +131,7 @@
       "method": "GET",
       "path": "/consumable-categories",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -146,8 +139,7 @@
       "method": "POST",
       "path": "/consumable-categories",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -165,8 +157,7 @@
       "method": "DELETE",
       "path": "/consumable-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -174,8 +165,7 @@
       "method": "GET",
       "path": "/consumable-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -183,8 +173,7 @@
       "method": "PUT",
       "path": "/consumable-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -192,8 +181,7 @@
       "method": "PUT",
       "path": "/consumable-categories/{id}/status",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -202,8 +190,7 @@
       "path": "/consumables",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -211,8 +198,7 @@
       "method": "POST",
       "path": "/consumables",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -220,8 +206,7 @@
       "method": "DELETE",
       "path": "/consumables/{consumableId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -230,8 +215,7 @@
       "path": "/consumables/{consumableId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -239,8 +223,7 @@
       "method": "PUT",
       "path": "/consumables/{consumableId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -249,8 +232,7 @@
       "path": "/device-applications",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -267,8 +249,7 @@
       "path": "/device-applications/{applyId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -276,8 +257,7 @@
       "method": "POST",
       "path": "/device-applications/{applyId}/lend",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -285,8 +265,7 @@
       "method": "POST",
       "path": "/device-applications/{applyId}/review",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -294,8 +273,7 @@
       "method": "GET",
       "path": "/device-categories",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -303,8 +281,7 @@
       "method": "POST",
       "path": "/device-categories",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -322,8 +299,7 @@
       "method": "DELETE",
       "path": "/device-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -331,8 +307,7 @@
       "method": "GET",
       "path": "/device-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -340,8 +315,7 @@
       "method": "PUT",
       "path": "/device-categories/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -349,8 +323,7 @@
       "method": "PUT",
       "path": "/device-categories/{id}/status",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -358,8 +331,7 @@
       "method": "GET",
       "path": "/device-models",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -367,8 +339,7 @@
       "method": "POST",
       "path": "/device-models",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -386,8 +357,7 @@
       "method": "DELETE",
       "path": "/device-models/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -395,8 +365,7 @@
       "method": "GET",
       "path": "/device-models/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -404,8 +373,7 @@
       "method": "PUT",
       "path": "/device-models/{id}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -413,8 +381,7 @@
       "method": "PUT",
       "path": "/device-models/{id}/status",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -423,8 +390,7 @@
       "path": "/device-returns",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -441,8 +407,7 @@
       "path": "/device-returns/{returnId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -450,8 +415,7 @@
       "method": "POST",
       "path": "/device-returns/{returnId}/confirm",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -460,8 +424,7 @@
       "path": "/devices",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -469,8 +432,7 @@
       "method": "POST",
       "path": "/devices",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -478,8 +440,7 @@
       "method": "DELETE",
       "path": "/devices/{deviceId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -488,8 +449,7 @@
       "path": "/devices/{deviceId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -497,8 +457,7 @@
       "method": "PUT",
       "path": "/devices/{deviceId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -514,8 +473,7 @@
       "method": "GET",
       "path": "/inbound-orders",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -523,8 +481,7 @@
       "method": "POST",
       "path": "/inbound-orders",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -532,8 +489,7 @@
       "method": "GET",
       "path": "/inbound-orders/{orderId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -542,8 +498,7 @@
       "path": "/issue-items",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -552,8 +507,7 @@
       "path": "/issue-orders",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -562,8 +516,7 @@
       "path": "/issue-orders/{orderId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -571,7 +524,6 @@
       "method": "GET",
       "path": "/labs",
       "roles": [
-        "ASSET_ADMIN",
         "SYSTEM_ADMIN"
       ]
     },
@@ -580,8 +532,7 @@
       "method": "POST",
       "path": "/labs",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -599,8 +550,7 @@
       "method": "DELETE",
       "path": "/labs/{labId}",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -608,7 +558,6 @@
       "method": "GET",
       "path": "/labs/{labId}",
       "roles": [
-        "ASSET_ADMIN",
         "SYSTEM_ADMIN"
       ]
     },
@@ -617,8 +566,7 @@
       "method": "PUT",
       "path": "/labs/{labId}",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -626,8 +574,7 @@
       "method": "PUT",
       "path": "/labs/{labId}/status",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -635,8 +582,7 @@
       "method": "GET",
       "path": "/ledger-entries",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -644,8 +590,7 @@
       "method": "GET",
       "path": "/ledger-entries/{entryId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -653,8 +598,7 @@
       "method": "PUT",
       "path": "/ledger-entries/{entryId}",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -683,8 +627,7 @@
       "path": "/repair-records",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -693,8 +636,7 @@
       "path": "/repair-records/{recordId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -703,8 +645,7 @@
       "path": "/repair-reports",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -721,8 +662,7 @@
       "path": "/repair-reports/{reportId}",
       "roles": [
         "USER",
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -730,8 +670,7 @@
       "method": "POST",
       "path": "/repair-reports/{reportId}/processing",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -739,8 +678,7 @@
       "method": "POST",
       "path": "/repair-reports/{reportId}/result",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -758,8 +696,7 @@
       "method": "GET",
       "path": "/stats/devices",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -777,8 +714,7 @@
       "method": "GET",
       "path": "/stats/items",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -786,8 +722,7 @@
       "method": "GET",
       "path": "/stock-reconciliations",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -795,8 +730,7 @@
       "method": "GET",
       "path": "/stock-records",
       "roles": [
-        "ASSET_ADMIN",
-        "SYSTEM_ADMIN"
+        "ASSET_ADMIN"
       ]
     },
     {
@@ -804,8 +738,7 @@
       "method": "GET",
       "path": "/users",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -813,8 +746,7 @@
       "method": "POST",
       "path": "/users",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -831,8 +763,7 @@
       "method": "DELETE",
       "path": "/users/{userId}",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -840,8 +771,7 @@
       "method": "GET",
       "path": "/users/{userId}",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -849,8 +779,7 @@
       "method": "PUT",
       "path": "/users/{userId}",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -858,8 +787,7 @@
       "method": "PUT",
       "path": "/users/{userId}/assignment",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -867,8 +795,7 @@
       "method": "POST",
       "path": "/users/{userId}/reset-password",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     },
     {
@@ -876,8 +803,7 @@
       "method": "PUT",
       "path": "/users/{userId}/status",
       "roles": [
-        "SYSTEM_ADMIN",
-        "ASSET_ADMIN"
+        "SYSTEM_ADMIN"
       ]
     }
   ]

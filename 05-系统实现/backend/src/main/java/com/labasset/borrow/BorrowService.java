@@ -40,17 +40,10 @@ public class BorrowService {
 
     @Transactional(readOnly = true)
     public BorrowPageView list(AccessScope scope, BorrowQuery query, int page, int size) {
-        if (scope.role() == Role.USER) {
+        if (!scope.isAdmin()) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员请使用「我的借用」查询");
         }
-        Long scopeLabId = null;
-        if (!scope.isSystemAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        }
-        return page(null, scopeLabId, query, page, size);
+        return page(null, null, query, page, size);
     }
 
     @Transactional(readOnly = true)
@@ -96,13 +89,7 @@ public class BorrowService {
     }
 
     private void requireVisible(AccessScope scope, BorrowRow row) {
-        if (scope.isSystemAdmin()) {
-            return;
-        }
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null || !scope.labId().equals(row.getLabId())) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "借用记录不存在");
-            }
+        if (scope.isAdmin()) {
             return;
         }
         if (!scope.userId().equals(row.getBorrowerId())) {

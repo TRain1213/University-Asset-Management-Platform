@@ -135,12 +135,12 @@
           <div><dt>设备名称</dt><dd>{{ pick.deviceName || '—' }}</dd></div>
           <div><dt>实验室</dt><dd>{{ borrowOf(pick) ? borrowOf(pick).device.labName : '—' }}</dd></div>
           <div><dt>登记人</dt><dd>{{ pick.registrant && pick.registrant.name }}</dd></div>
-          <div><dt>登记时间</dt><dd class="mono">{{ pick.registeredAt }}</dd></div>
+          <div><dt>登记时间</dt><dd class="mono">{{ shortTime(pick.registeredAt) }}</dd></div>
           <div><dt>归还说明</dt><dd>{{ pick.conditionNote }}</dd></div>
           <div><dt>状态</dt><dd>{{ pick.status === 'CONFIRMED' ? '已确认' : '待确认（仍占用）' }}</dd></div>
           <div><dt>确认人</dt><dd>{{ pick.confirmer ? pick.confirmer.name : '—' }}</dd></div>
-          <div><dt>确认时间</dt><dd class="mono">{{ pick.confirmedAt || '—' }}</dd></div>
-          <div><dt>设备当前状态</dt><dd>{{ borrowOf(pick) ? borrowOf(pick).displayStatus : '—' }}</dd></div>
+          <div><dt>确认时间</dt><dd class="mono">{{ shortTime(pick.confirmedAt) }}</dd></div>
+          <div><dt>设备当前状态</dt><dd>{{ borrowOf(pick) ? displayStatusText(borrowOf(pick).displayStatus) : '—' }}</dd></div>
           <div><dt>维修限制</dt><dd>{{ borrowOf(pick) ? (borrowOf(pick).repairRestricted ? '受限（独立状态）' : '无') : '—' }}</dd></div>
         </dl>
         <div class="dialog__actions">
@@ -160,7 +160,7 @@ import { confirmDeviceReturn, listDeviceReturns } from '../api/deviceReturns'
 import { listLabOptions } from '../api/labs'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
-import { shortTimeDash as shortTime } from '../utils/format'
+import { displayStatusText, shortTimeDash as shortTime } from '../utils/format'
 
 const route = useRoute()
 const router = useRouter()
@@ -192,9 +192,9 @@ const form = reactive({ remark: '' })
 const filters = reactive({ q: '', status: '', labId: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const roleHint = computed(() => {
-  if (isAssetAdmin.value) return '本实验室归还确认；确认后关闭借用'
+  if (isAssetAdmin.value) return '全校实验室归还确认；确认后关闭借用'
   if (false) return '全部实验室只读；不能确认'
   return '只显示本人归还登记；确认由资产管理员办理'
 })

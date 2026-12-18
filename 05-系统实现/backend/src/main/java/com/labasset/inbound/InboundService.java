@@ -88,15 +88,6 @@ public class InboundService {
         }
         Long labId = (query.labId() == null || query.labId().isBlank()) ? null : parseId(query.labId(), "labId");
         Long scopeLabId = null;
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-            if (labId != null && !labId.equals(scopeLabId)) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "实验室不存在");
-            }
-        }
         long total = readMapper.countSearch(scopeLabId, labId, keyword);
         long offset = (long) (safePage - 1) * safeSize;
         List<InboundOrderRow> rows = total == 0
@@ -116,15 +107,11 @@ public class InboundService {
         }
         InboundCreateRequest.InboundItemCreateRequest item = body.singleItem();
         long consumableId = parseId(item.consumableId(), "consumableId");
-        Long labIdObj = scope.labId();
-        if (labIdObj == null) {
-            Consumable head = consumableMapper.selectById(consumableId);
-            if (head == null || head.getLabId() == null) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "耗材不存在");
-            }
-            labIdObj = head.getLabId();
+        Consumable head = consumableMapper.selectById(consumableId);
+        if (head == null || head.getLabId() == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "耗材不存在");
         }
-        long labId = labIdObj;
+        long labId = head.getLabId();
 
         // 锁序：实验室行（与停用互斥）→ 品目行
         SysLab lab = labService.lockEnabledForNewBusiness(labId);
@@ -160,7 +147,10 @@ public class InboundService {
         line.setCategoryNameSnapshot(categoryName);
         itemMapper.insert(line);
 
-        consumableMapper.updateStock(consumableId, stockAfter);
+        int affected = consumableMapper.addStock(consumableId, quantity);
+        if (affected != 1) {
+            throw new BusinessException(ErrorCode.STATE_CONFLICT, "入库更新库存失败，请刷新后重试");
+        }
 
         StockRecord record = new StockRecord();
         record.setConsumableId(consumableId);
@@ -214,14 +204,7 @@ public class InboundService {
         if (scope.role() == Role.USER) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员不能查看入库单");
         }
-        Long scopeLabId = null;
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        }
-        InboundOrderRow row = readMapper.find(orderId, scopeLabId);
+        InboundOrderRow row = readMapper.find(orderId, null);
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "入库单不存在");
         }

@@ -80,7 +80,7 @@
         </tbody>
       </table>
 
-      <AppPagination :page="page" :total="total" test-prefix="cc" @change="reload" />
+      <AppPagination :page="page" :size="size" :total="total" test-prefix="cc" @change="reload" />
     </main>
 
     <div v-if="dialog" class="mask" @click.self="dialog = null">
@@ -150,7 +150,7 @@ const editingId = ref(null)
 const editingCode = ref('')
 const form = reactive({ code: '', name: '', remark: '' })
 
-const canWrite = computed(() => session.user && (session.user.role === 'ASSET_ADMIN' || session.user.role === 'SYSTEM_ADMIN'))
+const canWrite = computed(() => session.user && session.user.role === 'ASSET_ADMIN')
 
 onMounted(() => reload(1))
 
@@ -237,6 +237,7 @@ async function toggleStatus(row) {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除耗材类别「${row.name || row.code}」吗？此操作不可撤销。`)) return
   errorText.value = ''
   actionText.value = ''
   try {

@@ -95,6 +95,7 @@ class DeviceLendTest {
 
     @AfterEach
     void cleanup() {
+        jdbc.update("DELETE r FROM device_repair_report r JOIN asset_device d ON d.id = r.asset_device_id WHERE d.asset_no LIKE ?", CODE + "%");
         jdbc.update("DELETE r FROM device_return r JOIN asset_borrow b ON b.id = r.borrow_id "
                 + "JOIN asset_device d ON d.id = b.asset_device_id WHERE d.asset_no LIKE ?", CODE + "%");
         jdbc.update("DELETE b FROM asset_borrow b JOIN asset_device d ON d.id = b.asset_device_id WHERE d.asset_no LIKE ?", CODE + "%");
@@ -264,6 +265,7 @@ class DeviceLendTest {
         assertEquals(200, review(admin, applyId, "APPROVED", "同意").getResponse().getStatus());
 
         assertEquals(403, lend(user, applyId, null).getResponse().getStatus(), "使用人员不能办借出");
+        assertEquals(403, lend(sysAdmin, applyId, null).getResponse().getStatus(), "系统管理员不能办借出");
         assertEquals(404, lend(admin, applyId + 99999L, null).getResponse().getStatus(), "不存在的单");
         assertEquals(422, lend(admin, applyId, "备注" + "x".repeat(600)).getResponse().getStatus(), "备注超长");
         // 缺幂等键：写接口一律 400，且业务没执行
@@ -278,6 +280,22 @@ class DeviceLendTest {
 
         assertEquals(200, lend(admin, applyId, null).getResponse().getStatus());
         assertEquals(1, count("SELECT COUNT(*) FROM asset_borrow WHERE asset_device_id = ?", device1));
+    }
+
+    @Test
+    void approvedApplyRejectedAfterDeviceReportedForRepair() throws Exception {
+        Login user = registerAs(PREFIX + "rp" + UUID.randomUUID().toString().substring(0, 4), "USER", null);
+        long applyId = submit(user, device1);
+        assertEquals(200, review(admin, applyId, "APPROVED", "同意").getResponse().getStatus());
+
+        // 审核通过后、借出前设备被报修：锁内当前读必须拦住借出
+        MvcResult report = postJson(user, "/api/v1/repair-reports",
+                "{\"deviceId\":\"" + device1 + "\",\"faultDescription\":\"借出前突然故障\"}", null);
+        assertEquals(200, report.getResponse().getStatus(), report.getResponse().getContentAsString());
+
+        MvcResult lent = lend(admin, applyId, null);
+        assertEquals(409, lent.getResponse().getStatus(), lent.getResponse().getContentAsString());
+        assertEquals(0, count("SELECT COUNT(*) FROM asset_borrow WHERE asset_device_id = ?", device1));
     }
 
     // ---------- 造数 ----------

@@ -174,8 +174,16 @@ class DeviceStatsTest {
         assertEquals(403, getRaw(user, "/api/v1/stats/devices").getResponse().getStatus(), "使用人员没有设备统计");
 
         Login sys = registerAs(PREFIX + "sys" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        JsonNode sysStats = getJson(sys, "/api/v1/stats/devices");
-        assertEquals(6, sysStats.path("total").asLong(), "系统管理员看全量（本库只有这一批）");
+        assertEquals(403, getRaw(sys, "/api/v1/stats/devices").getResponse().getStatus(), "系统管理员没有设备统计权限");
+
+        jdbc.update("INSERT INTO sys_lab (lab_code, name, enabled) VALUES (?, 'S39 另实验室', 1)", CODE + "LAB9");
+        long otherLab = jdbc.queryForObject("SELECT id FROM sys_lab WHERE lab_code = ?", Long.class, CODE + "LAB9");
+        Login otherAdmin = registerAs(PREFIX + "adm" + UUID.randomUUID().toString().substring(0, 4), "ASSET_ADMIN", otherLab);
+        JsonNode adminStats = getJson(otherAdmin, "/api/v1/stats/devices");
+        assertEquals(6, adminStats.path("total").asLong(), "绑定在别的实验室的资产管理员仍能看到全校 6 台设备");
+        jdbc.update("DELETE FROM sys_session WHERE user_id IN (SELECT id FROM sys_user WHERE lab_id = ?)", otherLab);
+        jdbc.update("DELETE FROM sys_user WHERE lab_id = ?", otherLab);
+        jdbc.update("DELETE FROM sys_lab WHERE id = ?", otherLab);
     }
 
     // ---- 夹具 ----

@@ -64,9 +64,9 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.eventId" :data-test="'history-row-' + row.eventId">
-            <td data-test="history-type">{{ row.recordType }}</td>
+            <td data-test="history-type">{{ recordTypeText(row.recordType) }}</td>
             <td data-test="history-document">{{ row.documentNo || row.sourceLabelSnapshot || '#' + row.resourceId }}</td>
-            <td data-test="history-action">{{ row.action }}</td>
+            <td data-test="history-action">{{ actionLabelText(row.action) }}</td>
             <td data-test="history-state">{{ row.displayState || '—' }}</td>
             <td data-test="history-operator">{{ row.operatorSnapshot ? row.operatorSnapshot.name : '—' }}</td>
             <td data-test="history-event-at">{{ shortTime(row.eventAt) }}</td>
@@ -98,11 +98,11 @@
         <div class="dialog">
           <h3>历史事件详情</h3>
           <dl class="detail">
-            <dt>业务对象</dt><dd>{{ detail.recordType }}</dd>
+            <dt>业务对象</dt><dd>{{ recordTypeText(detail.recordType) }}</dd>
             <dt>源单号</dt><dd>{{ detail.documentNo || '—' }}</dd>
             <dt>对象标签快照</dt><dd data-test="history-detail-label">{{ detail.sourceLabelSnapshot || '—' }}</dd>
             <dt>源对象ID</dt><dd>{{ detail.resourceId }}</dd>
-            <dt>动作</dt><dd>{{ detail.action }}</dd>
+            <dt>动作</dt><dd>{{ actionLabelText(detail.action) }}</dd>
             <dt>状态 / 结果</dt><dd>{{ detail.displayState || '—' }}</dd>
             <dt>操作人</dt><dd>{{ detail.operatorSnapshot ? detail.operatorSnapshot.name : '—' }}</dd>
             <dt>业务时间</dt><dd>{{ shortTime(detail.eventAt) }}</dd>
@@ -136,7 +136,7 @@ import { computed, onMounted, reactive, ref } from 'vue'
 import { session } from '../stores/session'
 import { ApiError } from '../api/http'
 import { listMyRecords } from '../api/home'
-import { shortTimeDash as shortTime } from '../utils/format'
+import { actionLabelText, recordTypeText, shortTimeDash as shortTime } from '../utils/format'
 
 const recordTypes = [
   'DEVICE_APPLY', 'BORROW', 'DEVICE_RETURN', 'REPAIR_REPORT', 'REPAIR_RECORD',
@@ -146,7 +146,7 @@ const recordTypes = [
 
 const roleLabel = computed(() => {
   const role = session.user && session.user.role
-  if (role === 'SYSTEM_ADMIN' || role === 'ASSET_ADMIN') return '管理员 · 本人管理与办理记录'
+  if (role === 'SYSTEM_ADMIN') return '系统管理员 · 本人管理记录'
   if (role === 'ASSET_ADMIN') return '资产管理员 · 本人办理'
   return '使用人员 · 本人业务链'
 })

@@ -189,9 +189,9 @@ class LedgerTest {
 
         Login sys = registerAs(PREFIX + "sys" + tail(), "SYSTEM_ADMIN", null);
         MvcResult sysList = getRaw(sys, "/api/v1/ledger-entries", "assetType", "CONSUMABLE");
-        assertEquals(200, sysList.getResponse().getStatus(), "管理员可读");
-        assertEquals(200, putJsonRaw(sys, "/api/v1/ledger-entries/" + deviceEntryId,
-                "{\"keeperId\":null,\"remark\":null}").getResponse().getStatus(), "统一管理员可维护台账");
+        assertEquals(403, sysList.getResponse().getStatus(), "系统管理员无台账权限");
+        assertEquals(403, putJsonRaw(sys, "/api/v1/ledger-entries/" + deviceEntryId,
+                "{\"keeperId\":null,\"remark\":null}").getResponse().getStatus(), "系统管理员不能维护台账");
 
         JsonNode byAssetNo = getJson(admin, "/api/v1/ledger-entries", "q", DEVICE_CODE);
         assertEquals(1, byAssetNo.path("total").asLong(), "q 命中设备资产编号");

@@ -60,15 +60,6 @@ public class StockRecordService {
         String direction = parseDirection(query.direction());
 
         Long scopeLabId = null;
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-            if (labId != null && !labId.equals(scopeLabId)) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "实验室不存在");
-            }
-        }
 
         long total = readMapper.countSearch(scopeLabId, labId, consumableId, direction, keyword, from, to);
         long offset = (long) (safePage - 1) * safeSize;

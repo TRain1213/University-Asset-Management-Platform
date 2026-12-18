@@ -40,6 +40,7 @@
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="stats-stock-submit">统计</button>
           <button class="secondary" type="button" data-test="stats-stock-reset" @click="resetFilters">重置</button>
+          <button class="secondary" type="button" :disabled="!rows.length" data-test="stats-stock-export" @click="exportExcel">导出本页 CSV</button>
         </div>
       </form>
 
@@ -49,9 +50,25 @@
       </p>
 
       <div class="summary" data-test="stats-stock-summary">
-        本页 <strong data-test="stats-stock-total">{{ total }}</strong> 个品目
-        · 本页低于阈值 <strong data-test="stats-stock-low">{{ lowOnPage }}</strong> 个
+        共 <strong data-test="stats-stock-total">{{ total }}</strong> 个品目
+        · 本页 {{ rows.length }} 个，低于阈值 <strong data-test="stats-stock-low">{{ lowOnPage }}</strong> 个
         <span class="muted">· 口径：当前库存与阈值，不按日期切</span>
+      </div>
+
+      <div v-if="rows.length" class="chart" data-test="stats-stock-chart">
+        <p class="muted">本页前 8 项 · 库存达到预警阈值时满格</p>
+        <div v-for="row in rows.slice(0, 8)" :key="'bar-' + row.id" class="chart__row">
+          <span class="chart__label" :title="row.name">{{ row.name }}</span>
+          <span v-if="!Number(row.warningThreshold)" class="muted">未启用预警</span>
+          <div v-else class="chart__track">
+            <div
+              class="chart__fill"
+              :class="{ 'chart__fill--warn': row.warningState === 'LOW' }"
+              :style="{ width: Math.min(100, 100 * row.stock / row.warningThreshold) + '%' }"
+            ></div>
+          </div>
+          <span class="chart__val">{{ row.stock }} {{ row.unit }}</span>
+        </div>
       </div>
 
       <table class="table" data-test="stats-stock-table">
@@ -122,6 +139,25 @@ import { listConsumableCategoryOptions } from '../api/catalog'
 import { listLabOptions } from '../api/labs'
 import { describeError } from '../api/errors'
 import { session } from '../stores/session'
+import { exportToExcelCsv } from '../utils/exportCsv'
+
+function exportExcel() {
+  exportToExcelCsv(
+    '耗材库存统计',
+    ['编号', '名称', '类别', '规格', '单位', '实验室', '当前库存', '预警阈值', '预警状态'],
+    rows.value.map((row) => [
+      row.code || '',
+      row.name || '',
+      row.categoryName || '',
+      row.specification || '',
+      row.unit || '',
+      row.labName || '',
+      row.stock ?? '',
+      row.warningThreshold ?? '',
+      row.warningState === 'LOW' ? '低于阈值' : '正常',
+    ]),
+  )
+}
 
 const route = useRoute()
 const rows = ref([])
@@ -137,8 +173,9 @@ const categoryOptions = ref([])
 
 const filters = reactive({ labId: '', consumableCategoryId: '', warningState: '', q: '' })
 const role = computed(() => (session.user && session.user.role) || '')
-const scopeHint = computed(() => '管理员全量')
+const scopeHint = computed(() => '资产管理员：全校耗材库存')
 const lowOnPage = computed(() => rows.value.filter((row) => row.warningState === 'LOW').length)
+
 
 onMounted(async () => {
   if (route.query.labId) filters.labId = String(route.query.labId)
@@ -200,3 +237,114 @@ async function reload(target) {
   }
 }
 </script>
+
+<style scoped>
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.chart__row {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__track {
+  height: 10px;
+  background: var(--bg-subtle, #eef2f6);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.chart__fill {
+  height: 100%;
+  background: var(--accent, #0f766e);
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.chart__fill--warn {
+  background: #d97706;
+}
+.chart__val {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 质感优化：汇总条与横向条形图 ---- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.summary strong {
+  margin: 0 2px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.summary .muted {
+  margin-left: 6px;
+  font-size: 12px;
+}
+.chart {
+  margin-bottom: 0;
+  padding: 16px 20px;
+  gap: 12px;
+  box-shadow: none;
+}
+.chart__row {
+  gap: 14px;
+  min-height: 22px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__track {
+  height: 8px;
+  background: #eef2f6;
+  border-radius: 4px;
+}
+.chart__fill {
+  min-width: 2px;
+  border-radius: 4px;
+}
+.chart__val {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 12.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}.chart__row {
+  grid-template-columns: 150px 1fr 96px;
+}
+</style>

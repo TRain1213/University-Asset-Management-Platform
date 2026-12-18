@@ -215,15 +215,8 @@ public class DeviceReturnService {
         }
         Long scopeApplicantId = null;
         Long scopeLabId = null;
-        if (!scope.isSystemAdmin()) {
-            if (scope.isAssetAdmin()) {
-                if (scope.labId() == null) {
-                    throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-                }
-                scopeLabId = scope.labId();
-            } else {
-                scopeApplicantId = scope.userId();
-            }
+        if (!scope.isAdmin()) {
+            scopeApplicantId = scope.userId();
         }
         long offset = (long) (page - 1) * size;
         long total = readMapper.countSearch(q, query.labId(), status, scopeApplicantId, scopeLabId);
@@ -238,13 +231,7 @@ public class DeviceReturnService {
     }
 
     private void requireVisible(AccessScope scope, DeviceReturnRow row) {
-        if (scope.isSystemAdmin()) {
-            return;
-        }
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null || !scope.labId().equals(row.getLabId())) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "归还记录不存在");
-            }
+        if (scope.isAdmin()) {
             return;
         }
         if (!scope.userId().equals(row.getApplicantId())) {

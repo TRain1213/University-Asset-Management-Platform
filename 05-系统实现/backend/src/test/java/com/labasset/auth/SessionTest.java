@@ -170,6 +170,7 @@ class SessionTest {
         CountDownLatch done = new CountDownLatch(threads);
         AtomicInteger succeeded = new AtomicInteger();
         List<String> tokens = new ArrayList<>();
+        List<Throwable> errors = new ArrayList<>();
         for (int i = 0; i < threads; i++) {
             Thread t = new Thread(() -> {
                 try {
@@ -180,9 +181,15 @@ class SessionTest {
                         synchronized (tokens) {
                             tokens.add(attempt.sessionToken);
                         }
+                    } else if (attempt.status != 401) {
+                        synchronized (errors) {
+                            errors.add(new AssertionError("unexpected login status: " + attempt.status));
+                        }
                     }
-                } catch (Exception ignored) {
-                    // 并发下的失败同样算「没拿到会话」
+                } catch (Throwable e) {
+                    synchronized (errors) {
+                        errors.add(e);
+                    }
                 } finally {
                     done.countDown();
                 }
@@ -194,13 +201,13 @@ class SessionTest {
         authService.changePassword(sessionService.require(keeper.sessionToken), OLD_PASSWORD, NEW_PASSWORD);
         done.await();
 
+        assertTrue(errors.isEmpty(), "并发登录线程不应抛出异常或非 200/401 状态: " + errors);
         for (String token : tokens) {
             assertEquals(401, meStatus(token), "旧口令签发的会话在改口令后必须失效");
             assertThrows(BusinessException.class, () -> sessionService.require(token));
         }
         assertEquals(401, login(username, OLD_PASSWORD).status);
         assertEquals(200, login(username, NEW_PASSWORD).status);
-        assertTrue(succeeded.get() >= 0);
     }
 
     // ---- helpers ----

@@ -243,19 +243,19 @@ class CatalogTest {
                         .content("{\"code\":\"" + CODE + "MX\",\"deviceCategoryId\":\"1\",\"name\":\"x\"}"))
                 .andReturn().getResponse().getStatus());
 
-        // 系统管理员只读：GET 200，POST 403
+        // 系统管理员：不参与设备/耗材分类管理（GET/POST 均 403）
         String sys = PREFIX + "sys" + UUID.randomUUID().toString().substring(0, 4);
         long sysId = Long.valueOf(authService.register(sys, PASSWORD, "S16 系统管理员", null).id());
         jdbc.update("UPDATE sys_user SET role = 'SYSTEM_ADMIN' WHERE id = ?", sysId);
         Login sysLogin = login(sys, PASSWORD);
-        assertEquals(200, mvc.perform(get("/api/v1/device-categories")
+        assertEquals(403, mvc.perform(get("/api/v1/device-categories")
                 .cookie(new Cookie(AuthCookies.SESSION, sysLogin.token))).andReturn().getResponse().getStatus());
-        assertEquals(200, mvc.perform(post("/api/v1/device-categories")
+        assertEquals(403, mvc.perform(post("/api/v1/device-categories")
                         .header("Origin", ORIGIN).header("X-CSRF-Token", sysLogin.csrf)
                         .header("Idempotency-Key", UUID.randomUUID().toString())
                         .cookie(new Cookie(AuthCookies.SESSION, sysLogin.token))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"code\":\"" + CODE + "SYS1\",\"name\":\"管理员可建类别\"}"))
+                        .content("{\"code\":\"" + CODE + "SYS1\",\"name\":\"系统管理员无权建类别\"}"))
                 .andReturn().getResponse().getStatus());
 
         // 资产管理员：能建

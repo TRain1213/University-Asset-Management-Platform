@@ -33,16 +33,10 @@ public class StockReconciliationService {
 
     public StockReconciliationPageView list(AccessScope scope, String q, String labId, String consumableId,
                                             String matched, long page, long size) {
-        if (!scope.isAssetAdmin() && !scope.isSystemAdmin()) {
+        if (!scope.isAdmin()) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员没有库存核对权限");
         }
         Long scopeLabId = null;
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        }
         String keyword = text(q, 100, "q");
         Long labFilter = idOrNull(labId, "labId");
         Long consumableFilter = idOrNull(consumableId, "consumableId");

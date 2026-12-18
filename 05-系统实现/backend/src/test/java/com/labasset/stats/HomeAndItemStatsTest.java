@@ -178,6 +178,14 @@ class HomeAndItemStatsTest {
         assertEquals(3, boxRow.path("issuedQuantity").asLong());
         assertEquals("盒", boxRow.path("unit").asText());
 
+        String code = jdbc.queryForObject("SELECT item_code FROM consumable WHERE id = ?", String.class, pen);
+        assertEquals(code, penRow.path("itemCode").asText());
+        JsonNode exact = getJson(admin, "/api/v1/stats/items", "startAt", from, "endAt", to, "itemCode", code);
+        assertEquals(1, exact.path("rows").size());
+        assertEquals(7, rowOf(exact, pen).path("issuedQuantity").asLong());
+        JsonNode prefix = getJson(admin, "/api/v1/stats/items", "startAt", from, "endAt", to, "itemCode", "S40C-");
+        assertEquals(0, prefix.path("rows").size());
+
         // 区间外没有发放
         String oldFrom = LocalDateTime.now(ZoneOffset.UTC).minusDays(10).format(ISO);
         String oldTo = LocalDateTime.now(ZoneOffset.UTC).minusDays(9).format(ISO);

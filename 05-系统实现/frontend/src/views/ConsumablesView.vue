@@ -239,10 +239,10 @@ const filters = reactive({ q: '', labId: '', categoryId: '', warning: '', status
 
 const role = computed(() => (session.user && session.user.role) || '')
 const isUser = computed(() => role.value === 'USER')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const roleHint = computed(() => {
   if (isUser.value) return '全校启用实验室的公开目录；只能看，不能维护'
-  if (isAssetAdmin.value) return '本实验室耗材资料与阈值；可新增、编辑、删除'
+  if (isAssetAdmin.value) return '全校实验室耗材资料与阈值；可新增、编辑、删除'
   return '全部实验室只读；不能新增或编辑'
 })
 
@@ -357,6 +357,7 @@ async function submitForm() {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除耗材「${row.name || row.code}」吗？此操作不可撤销。`)) return
   clearMessages()
   actionText.value = ''
   try {

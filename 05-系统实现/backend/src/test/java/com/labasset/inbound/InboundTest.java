@@ -228,9 +228,9 @@ class InboundTest {
         assertEquals(403, postInbound(user, "S33 使用人员", 1, consumableId, UUID.randomUUID().toString())
                 .getResponse().getStatus(), "使用人员不能登记入库");
         assertEquals(403, getRaw(user, "/api/v1/inbound-orders").getResponse().getStatus(), "使用人员不能读入库单");
-        assertEquals(200, getRaw(sysadmin, "/api/v1/inbound-orders").getResponse().getStatus(), "管理员可读");
-        assertEquals(200, postInbound(sysadmin, "S33 管理员入库", 1, consumableId, UUID.randomUUID().toString())
-                .getResponse().getStatus(), "统一管理员可入库");
+        assertEquals(403, getRaw(sysadmin, "/api/v1/inbound-orders").getResponse().getStatus(), "系统管理员不能读入库单");
+        assertEquals(403, postInbound(sysadmin, "S33 系统管理员越权入库", 1, consumableId, UUID.randomUUID().toString())
+                .getResponse().getStatus(), "系统管理员不能入库");
 
         assertEquals(200, getRaw(otherAdmin, "/api/v1/inbound-orders/" + orderId).getResponse().getStatus(),
                 "统一管理员可看全部入库单");
@@ -238,8 +238,8 @@ class InboundTest {
                 "统一管理员可按 labId 筛选");
 
         long foreignConsumable = newConsumable(otherAdmin, CODE + "R2", "S33 别处品目", "通用", "支", 0);
-        assertEquals(404, postInbound(admin, "S33 跨实验室", 1, foreignConsumable, UUID.randomUUID().toString())
-                .getResponse().getStatus(), "绑定实验室的管理员不能给别实验室品目入库");
+        assertEquals(200, postInbound(admin, "S33 跨实验室入库", 1, foreignConsumable, UUID.randomUUID().toString())
+                .getResponse().getStatus(), "资产管理员可给全校各实验室品目入库");
 
         jdbc.update("UPDATE sys_lab SET enabled = 0 WHERE id = ?", labId);
         MvcResult disabledLab = postInbound(admin, "S33 停用实验室", 1, consumableId, UUID.randomUUID().toString());

@@ -201,6 +201,19 @@ class IdempotencyTest {
     }
 
     @Test
+    void sameKeyDifferentPathIdConflicts() throws Exception {
+        String key = UUID.randomUUID().toString();
+        MvcResult first = callPath(ECHO + "/101", "{\"amount\":1}", key);
+        assertEquals(200, first.getResponse().getStatus());
+        assertEquals(1, IdempotencyTestController.EXECUTIONS.get());
+
+        MvcResult second = callPath(ECHO + "/202", "{\"amount\":1}", key);
+        assertEquals(409, second.getResponse().getStatus(), "同键跨资源 ID 必须按指纹冲突拒绝");
+        assertEquals("IDEMPOTENCY_CONFLICT", code(second));
+        assertEquals(1, IdempotencyTestController.EXECUTIONS.get(), "冲突请求不该再次进入控制器");
+    }
+
+    @Test
     void authLoginDoesNotNeedKey() throws Exception {
         MvcResult result = mvc.perform(post("/api/v1/auth/login")
                         .header("Origin", ORIGIN)
@@ -211,7 +224,11 @@ class IdempotencyTest {
     }
 
     private MvcResult call(String body, String key) throws Exception {
-        var request = post(ECHO)
+        return callPath(ECHO, body, key);
+    }
+
+    private MvcResult callPath(String path, String body, String key) throws Exception {
+        var request = post(path)
                 .header("Origin", ORIGIN)
                 .header("X-CSRF-Token", csrf())
                 .cookie(new Cookie(AuthCookies.SESSION, sessionToken))

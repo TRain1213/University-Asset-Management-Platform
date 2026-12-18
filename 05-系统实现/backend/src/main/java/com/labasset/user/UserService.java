@@ -72,11 +72,11 @@ public class UserService {
         return UserPageView.of(items, safePage, safeSize, total);
     }
 
-    /** 责任人选项：资产管理员只能看到本实验室的人；系统管理员可指定 labId。 */
+    /** 责任人选项：管理员（系统/资产）可按需指定 labId 查看全校启用人员。 */
     public UserPageView options(AccessScope scope, String q, String labId, int page, int size) {
         int safePage = Math.max(page, 1);
         int safeSize = Math.min(Math.max(size, 1), MAX_PAGE_SIZE);
-        Long labFilter = scope.isSystemAdmin() ? parseId(labId) : scope.labId();
+        Long labFilter = scope.isAdmin() ? parseId(labId) : scope.labId();
         long total = userMapper.countSearch(blankToNull(q), null, 1, labFilter);
         List<SysUser> rows = userMapper.search(blankToNull(q), null, 1, labFilter,
                 (safePage - 1) * safeSize, safeSize);
@@ -135,7 +135,7 @@ public class UserService {
     /** 角色与实验室一起换；换掉本身就会让旧会话失效（角色变了，权限也变了）。 */
     @Transactional
     public UserView assign(long userId, UserAssignmentRequest request, AccessScope actor, String requestId) {
-        SysUser current = requireUser(userId);
+        SysUser current = requireUserForUpdate(userId);
         Role role = Role.valueOf(request.role());
         Long labId = resolveLabId(role, request.labId());
         boolean wasEnabledAdmin = current.getRole() == Role.SYSTEM_ADMIN && isEnabled(current);
@@ -162,7 +162,7 @@ public class UserService {
 
     @Transactional
     public UserView setStatus(long userId, String status, AccessScope actor, String requestId) {
-        SysUser current = requireUser(userId);
+        SysUser current = requireUserForUpdate(userId);
         boolean targetEnabled = "ENABLED".equals(status);
         boolean currentlyEnabled = isEnabled(current);
         if (currentlyEnabled == targetEnabled) {
@@ -189,7 +189,7 @@ public class UserService {
     /** 删除只对无业务引用者生效；最后一名系统管理员同样不允许删。 */
     @Transactional
     public void delete(long userId, AccessScope actor, String requestId) {
-        SysUser current = requireUser(userId);
+        SysUser current = requireUserForUpdate(userId);
         if (current.getRole() == Role.SYSTEM_ADMIN && isEnabled(current)) {
             requireNotLastAdmin();
         }
@@ -230,7 +230,7 @@ public class UserService {
     }
 
     private void requireNotLastAdmin() {
-        if (userMapper.countEnabledByRole(Role.SYSTEM_ADMIN.name()) <= 1) {
+        if (userMapper.lockEnabledIdsByRole(Role.SYSTEM_ADMIN.name()).size() <= 1) {
             throw new BusinessException(ErrorCode.LAST_SYSTEM_ADMIN, "至少要保留一名启用中的系统管理员");
         }
     }
@@ -241,6 +241,14 @@ public class UserService {
 
     private SysUser requireUser(long userId) {
         SysUser user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "人员不存在");
+        }
+        return user;
+    }
+
+    private SysUser requireUserForUpdate(long userId) {
+        SysUser user = userMapper.selectByIdForUpdate(userId);
         if (user == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "人员不存在");
         }

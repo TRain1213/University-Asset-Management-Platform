@@ -152,16 +152,10 @@ public class LedgerService {
     }
 
     private Long scopeLab(AccessScope scope) {
-        if (scope.isSystemAdmin()) {
+        if (scope.isAdmin()) {
             return null;
         }
-        if (!scope.isAssetAdmin()) {
-            throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员没有台账权限");
-        }
-        if (scope.labId() == null) {
-            throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-        }
-        return scope.labId();
+        throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员没有台账权限");
     }
 
     private String assetTypeFilter(String raw) {

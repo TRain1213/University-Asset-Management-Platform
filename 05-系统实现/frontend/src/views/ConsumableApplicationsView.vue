@@ -5,7 +5,7 @@
         <span class="topbar__title">耗材领用申请与审核</span>
       </div>
       <div class="topbar__right">
-<span v-if="isAssetAdmin" class="rolehint" data-test="capply-admin-hint">本实验室申请审核；审核不扣库，扣库在发放</span>
+<span v-if="isAssetAdmin" class="rolehint" data-test="capply-admin-hint">全校实验室申请审核；审核不扣库，扣库在发放</span>
         <span v-else class="rolehint" data-test="capply-readonly">只读（系统管理员全量）</span>
       </div>
     </header>
@@ -137,15 +137,7 @@
     <div v-if="createDialog" class="mask" @click.self="createDialog = null">
       <div class="dialog" data-test="capply-create-dialog">
         <h3>新建耗材领用申请</h3>
-        <label class="field">
-          <span>品目</span>
-          <select v-model="createForm.consumableId" data-test="capply-item-select">
-            <option value="">请选择</option>
-            <option v-for="item in itemOptions" :key="item.id" :value="item.id">
-              {{ item.name }} · {{ item.specification }} · 库存 {{ item.stock }} {{ item.unit }}
-            </option>
-          </select>
-        </label>
+        <ConsumableSelector v-model="createForm.consumableId" test-id="capply-item-select" @select="selectedUnit = $event?.unit || ''" />
         <label class="field">
           <span>数量（{{ selectedUnit || '单位随品目' }}）</span>
           <input v-model.number="createForm.quantity" type="number" min="1" data-test="capply-quantity-input" />
@@ -155,7 +147,7 @@
           <textarea v-model="createForm.purpose" rows="3" data-test="capply-purpose"></textarea>
         </label>
         <p v-if="dialogError" class="banner banner--error" data-test="capply-dialog-error">{{ dialogError }}</p>
-        <p class="hint">提交只产生待审单：不扣库、不预留，审核通过也不代表库存足够。</p>
+        <p class="hint">提交和审核不会预留库存，实际发放时扣减。</p>
         <div class="dialog__actions">
           <button class="secondary" data-test="capply-cancel" @click="createDialog = null">取消</button>
           <button class="primary" data-test="capply-submit" :disabled="submitting" @click="submitCreate">提交申请</button>
@@ -202,7 +194,14 @@
           <textarea v-model="issueForm.remark" rows="2" data-test="capply-issue-remark"></textarea>
         </label>
         <p v-if="dialogError" class="banner banner--error" data-test="capply-dialog-error">{{ dialogError }}</p>
-        <p class="hint">发放会在同一事务里扣减库存并写一条 OUT 负流水；库存不足整单失败，不扣库。</p>
+        <p class="hint"><template v-if="issueStock">
+          当前库存 {{ issueStock.stock }} {{ issueStock.unit }} · 预警阈值 {{ issueStock.warningThreshold }} {{ issueStock.unit }}<br>
+          <strong v-if="remaining < 0">库存不足，还差 {{ -remaining }} {{ issueStock.unit }}</strong>
+          <template v-else>预计剩余 {{ remaining }} {{ issueStock.unit }}
+            <strong v-if="remaining < issueStock.warningThreshold"> · 将低于预警阈值</strong>
+          </template><br>
+        </template>
+        实际发放时会重新核对库存，库存不足时整单不扣减。</p>
         <div class="dialog__actions">
           <button class="secondary" data-test="capply-cancel" @click="issueDialog = null">取消</button>
           <button class="primary" data-test="capply-issue-submit" :disabled="submitting" @click="submitIssue">
@@ -249,7 +248,8 @@ import {
   listConsumableApplications,
   reviewConsumableApplication,
 } from '../api/consumableApplications'
-import { listConsumables } from '../api/consumables'
+import ConsumableSelector from '../components/ConsumableSelector.vue'
+import { getConsumable } from '../api/consumables'
 import { issueConsumableApplication } from '../api/issueOrders'
 import { listLabOptions } from '../api/labs'
 import { describeError, errorTextOf } from '../api/errors'
@@ -284,7 +284,7 @@ const {
 } = useListPage(20)
 const submitting = ref(false)
 const labOptions = ref([])
-const itemOptions = ref([])
+
 const createDialog = ref(false)
 const reviewDialog = ref(null)
 const issueDialog = ref(null)
@@ -298,11 +298,11 @@ const issueForm = reactive({ remark: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
 const isUser = computed(() => role.value === 'USER')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
-const selectedUnit = computed(() => {
-  const hit = itemOptions.value.find((item) => String(item.id) === String(createForm.consumableId))
-  return hit ? hit.unit : ''
-})
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
+const selectedUnit = ref('')
+const issueStock = ref(null)
+const remaining = computed(() => issueStock.value && issueDialog.value
+  ? issueStock.value.stock - issueDialog.value.items[0].appliedQuantity : null)
 
 onMounted(async () => {
   // 首页入口带来的筛选先落进 filters 再首次加载；status 是旧链接的别名。
@@ -361,10 +361,17 @@ function canIssue(row) {
   return isAssetAdmin.value && row.reviewStatus === 'APPROVED' && row.executionStatus === 'NOT_ISSUED'
 }
 
-function openIssue(row) {
+async function openIssue(row) {
   dialogError.value = ''
   issueForm.remark = ''
+  issueStock.value = null
   issueDialog.value = row
+  try {
+    const { data } = await getConsumable(row.items[0].consumable.consumableId)
+    if (issueDialog.value?.id === row.id) issueStock.value = data
+  } catch {
+    // 预览不可用时仍由发放事务校验实时库存。
+  }
 }
 
 async function submitIssue() {
@@ -378,7 +385,7 @@ async function submitIssue() {
     )
     issueDialog.value = null
     await reload(page.value)
-    actionText.value = '已发放 ' + data.orderNo + '（库存已扣减，OUT 负流水已写入）'
+    actionText.value = '已发放 ' + data.orderNo + '（库存已扣减，可在库存流水中查看）'
   } catch (error) {
     dialogError.value = errorTextOf(error)
   } finally {
@@ -386,19 +393,13 @@ async function submitIssue() {
   }
 }
 
-async function openCreate() {
+function openCreate() {
   dialogError.value = ''
   createForm.consumableId = ''
   createForm.quantity = 1
   createForm.purpose = ''
+  selectedUnit.value = ''
   createDialog.value = true
-  try {
-    const { data } = await listConsumables({ page: 1, size: 100 })
-    itemOptions.value = data.items || []
-  } catch (error) {
-    itemOptions.value = []
-    dialogError.value = errorTextOf(error)
-  }
 }
 
 async function submitCreate() {

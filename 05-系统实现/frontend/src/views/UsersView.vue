@@ -340,6 +340,7 @@ async function toggleStatus(row) {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除人员「${row.name || row.username}」吗？此操作不可撤销。`)) return
   errorText.value = ''
   actionText.value = ''
   try {

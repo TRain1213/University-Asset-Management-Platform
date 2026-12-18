@@ -273,15 +273,19 @@ class UserTest {
         Login asset = login(username, PASSWORD);
         assertEquals(200, asset.status);
 
-        // 资产管理员显式传别人的 labId，也只会拿到自己实验室的人
-        MvcResult res = mvc.perform(get("/api/v1/users/options?labId=999999")
+        // 资产管理员统筹全校，可不传 labId 查全校人员选项，按不存在的 labId 过滤返回空列表
+        MvcResult allRes = mvc.perform(get("/api/v1/users/options")
                         .cookie(new Cookie(AuthCookies.SESSION, asset.token)))
                 .andReturn();
-        assertEquals(200, res.getResponse().getStatus());
-        JsonNode items = json.readTree(res.getResponse().getContentAsString()).path("data").path("items");
-        for (JsonNode item : items) {
-            assertEquals(String.valueOf(labId), item.path("labId").asText(), "选项必须限定在自己实验室");
-        }
+        assertEquals(200, allRes.getResponse().getStatus());
+        JsonNode allItems = json.readTree(allRes.getResponse().getContentAsString()).path("data").path("items");
+        assertTrue(allItems.size() >= 1, "全校选项列表不应为空");
+
+        MvcResult emptyRes = mvc.perform(get("/api/v1/users/options?labId=999999")
+                        .cookie(new Cookie(AuthCookies.SESSION, asset.token)))
+                .andReturn();
+        assertEquals(200, emptyRes.getResponse().getStatus());
+        assertEquals(0, json.readTree(emptyRes.getResponse().getContentAsString()).path("data").path("items").size());
     }
 
     // ---- helpers ----

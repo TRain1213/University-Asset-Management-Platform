@@ -159,12 +159,12 @@ const detail = ref(null)
 
 const filters = reactive({ q: '', labId: '', consumableId: '' })
 const role = computed(() => (session.user && session.user.role) || '')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 // 页面清单：USER 不看管理余额历史。
-const showStock = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const showStock = computed(() => role.value === 'ASSET_ADMIN')
 const scopeHint = computed(() => {
   if (role.value === 'USER') return '只看本人领用的发放单'
-  if (isAssetAdmin.value) return '本实验室发放单'
+  if (isAssetAdmin.value) return '全校实验室发放单'
   return '全量只读'
 })
 

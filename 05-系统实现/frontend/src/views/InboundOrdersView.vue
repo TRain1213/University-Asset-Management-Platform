@@ -13,7 +13,7 @@
           入库单号
           <input v-model.trim="filters.q" data-test="filter-q" placeholder="RK-20261126-0001" />
         </label>
-        <label class="filters__field" v-if="isSysAdmin">
+        <label class="filters__field" v-if="isAssetAdmin">
           实验室
           <select v-model="filters.labId" data-test="filter-lab">
             <option value="">全部</option>
@@ -79,15 +79,7 @@
           入库立刻加库存并生成一条正流水；一条入库单只记一个品目。数量按品目单位填正整数，
           单号与入库时刻由服务端生成。
         </p>
-        <label class="field">
-          品目
-          <select v-model="form.consumableId" data-test="form-consumable" @change="pickUnit">
-            <option value="">请选择品目</option>
-            <option v-for="row in consumables" :key="row.id" :value="String(row.id)">
-              {{ row.code }} · {{ row.name }}（{{ row.unit }}，库存 {{ row.stock }}）
-            </option>
-          </select>
-        </label>
+        <ConsumableSelector v-model="form.consumableId" test-id="form-consumable" @select="form.unit = $event?.unit || ''" />
         <label class="field">
           数量（{{ form.unit || '按品目单位' }}）
           <input v-model.trim="form.quantity" data-test="form-quantity" placeholder="1" />
@@ -137,7 +129,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { ApiError } from '../api/http'
-import { listConsumables } from '../api/consumables'
+import ConsumableSelector from '../components/ConsumableSelector.vue'
 import { createInboundOrder, listInboundOrders } from '../api/inbound'
 import { listLabOptions } from '../api/labs'
 import { session } from '../stores/session'
@@ -162,7 +154,7 @@ const {
   clearRows,
 } = useListPage(20)
 const labOptions = ref([])
-const consumables = ref([])
+
 
 const dialog = ref(null)
 const pick = ref(null)
@@ -172,9 +164,9 @@ const form = reactive({ consumableId: '', quantity: '1', unit: '', source: '采�
 const filters = reactive({ q: '', labId: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
-const isSysAdmin = computed(() => false)
-const roleHint = computed(() => (isAssetAdmin.value ? '本实验室入库单；可登记入库' : '全部实验室只读；不能登记'))
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
+
+const roleHint = computed(() => (isAssetAdmin.value ? '全校实验室入库单；可登记入库' : '全部实验室只读；不能登记'))
 
 function lineOf(row) {
   return (row.items && row.items[0]) || { quantity: 0, consumable: { name: '—', code: '', specification: '', unit: '' } }
@@ -188,7 +180,7 @@ async function reload(nextPage) {
       page: target,
       size,
       q: filters.q || undefined,
-      labId: isSysAdmin.value ? filters.labId || undefined : undefined,
+      labId: isAssetAdmin.value ? filters.labId || undefined : undefined,
     })
     applyPage(result.data, target)
     requestId.value = result.requestId
@@ -205,20 +197,14 @@ function resetFilters() {
 }
 
 async function loadOptions() {
-  if (isSysAdmin.value) {
+  if (isAssetAdmin.value) {
     try {
-      const labs = await listLabOptions()
+      const labs = await listLabOptions({ page: 1, size: 100 })
       labOptions.value = labs.data.items || []
     } catch (error) {
       labOptions.value = []
     }
     return
-  }
-  try {
-    const result = await listConsumables({ page: 1, size: 100, status: 'ENABLED' })
-    consumables.value = (result.data.items || []).filter((row) => row.status === 'ENABLED')
-  } catch (error) {
-    consumables.value = []
   }
 }
 
@@ -232,12 +218,13 @@ function openCreate() {
   dialog.value = 'form'
 }
 
-function pickUnit() {
-  const row = consumables.value.find((item) => String(item.id) === form.consumableId)
-  form.unit = row ? row.unit : ''
-}
+
 
 async function submitForm() {
+  if (!form.consumableId) {
+    formError.value = '请先选择入库品目'
+    return
+  }
   submitting.value = true
   formError.value = ''
   clearMessages()

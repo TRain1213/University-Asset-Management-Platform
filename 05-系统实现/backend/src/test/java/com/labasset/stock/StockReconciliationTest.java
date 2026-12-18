@@ -147,8 +147,8 @@ class StockReconciliationTest {
                 "使用人员没有核对权限");
 
         Login sys = registerAs(PREFIX + "sys" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        assertEquals(200, getRaw(sys, "/api/v1/stock-reconciliations").getResponse().getStatus(),
-                "系统管理员可读全量");
+        assertEquals(403, getRaw(sys, "/api/v1/stock-reconciliations").getResponse().getStatus(),
+                "系统管理员无权核对库存");
 
         JsonNode paged = getJson(admin, "/api/v1/stock-reconciliations", "size", "1", "q", CODE);
         assertEquals(1, paged.path("items").size());

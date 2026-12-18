@@ -158,10 +158,10 @@ const applyDialog = ref(null)
 const filters = reactive({ applyType: 'DEVICE', applyNo: '', labId: '', decision: '', from: '', to: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const scopeHint = computed(() => {
   if (role.value === 'USER') return '只看本人申请的审核结论'
-  if (isAssetAdmin.value) return '本实验室申请的审核结论'
+  if (isAssetAdmin.value) return '全校实验室申请的审核结论'
   return '全量只读'
 })
 

@@ -108,10 +108,6 @@
           费用
           <input v-model.trim="form.cost" data-test="finish-cost" placeholder="0.00" />
         </label>
-        <label class="field">
-          完结时间（留空取当前时刻）
-          <input v-model.trim="form.completedAt" data-test="finish-completed-at" placeholder="2026-11-25T15:30:00+08:00" />
-        </label>
         <p v-if="formError" class="banner banner--error" data-test="finish-error">{{ formError }}</p>
         <div class="dialog__actions">
           <button class="secondary" type="button" data-test="finish-cancel" @click="dialog = null">取消</button>
@@ -130,7 +126,7 @@
           <div><dt>维修人</dt><dd>{{ pick.repairerName }}</dd></div>
           <div><dt>结果</dt><dd>{{ RESULT_LABEL[pick.result] || pick.result }}</dd></div>
           <div><dt>费用</dt><dd class="mono">{{ pick.cost }}</dd></div>
-          <div><dt>完结时间</dt><dd class="mono">{{ pick.completedAt }}</dd></div>
+          <div><dt>完结时间</dt><dd class="mono">{{ shortTime(pick.completedAt) }}</dd></div>
           <div><dt>记录人</dt><dd>{{ pick.recorder ? pick.recorder.name : '—' }}</dd></div>
           <div><dt>维修说明</dt><dd>{{ pick.resultDescription }}</dd></div>
           <div><dt>维修限制</dt><dd>{{ pick.restrictionAfter === 'RELEASED' ? '已解除' : '仍受限' }}</dd></div>
@@ -190,11 +186,11 @@ const form = reactive({
 const filters = reactive({ q: '', labId: '', result: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const isUser = computed(() => role.value === 'USER')
 const roleHint = computed(() => {
   if (isUser.value) return '只显示本人设备的维修记录，只读'
-  if (isAssetAdmin.value) return '本实验室维修记录；完结登记在本页'
+  if (isAssetAdmin.value) return '全校实验室维修记录；完结登记在本页'
   return '全部实验室只读'
 })
 
@@ -273,9 +269,6 @@ async function submitForm() {
       resultDescription: form.resultDescription,
       cost: form.cost,
     }
-    if (form.completedAt) {
-      body.completedAt = form.completedAt
-    }
     await finishRepairReport(form.reportId, body, session.csrfToken)
     dialog.value = null
     await reload(1)
@@ -295,7 +288,24 @@ onMounted(async () => {
   await reload(1)
   const reportId = route.query.reportId
   if (reportId) {
-    await openForm(reportId)
+    if (route.query.open === 'detail') {
+      let matched = items.value.find((row) => String(row.reportId) === String(reportId))
+      if (!matched) {
+        try {
+          const reportRes = await getRepairReport(reportId)
+          if (reportRes.data && reportRes.data.reportNo) {
+            filters.q = reportRes.data.reportNo
+            await reload(1)
+            matched = items.value.find((row) => String(row.reportId) === String(reportId)) || items.value[0]
+          }
+        } catch (error) {
+          fail(error)
+        }
+      }
+      if (matched) openDetail(matched)
+    } else {
+      await openForm(reportId)
+    }
   }
 })
 </script>

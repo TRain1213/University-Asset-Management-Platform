@@ -195,26 +195,28 @@ class DeviceApplyTest {
         JsonNode labScoped = listAs(admin, "/api/v1/device-applications", "size", "50");
         assertEquals(3, labScoped.path("total").asInt());
 
-        // 系统管理员：全量
+        // 系统管理员：无权访问设备申请业务接口（403）
         Login sysAdmin = registerAs(PREFIX + "fs" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        assertEquals(3, listAs(sysAdmin, "/api/v1/device-applications", "size", "50").path("total").asInt());
+        assertEquals(403, mvc.perform(get("/api/v1/device-applications")
+                .cookie(new Cookie(AuthCookies.SESSION, sysAdmin.token)))
+                .andReturn().getResponse().getStatus());
 
         // q 只匹配单号
-        JsonNode byNo = listAs(sysAdmin, "/api/v1/device-applications", "q", applyA1);
+        JsonNode byNo = listAs(admin, "/api/v1/device-applications", "q", applyA1);
         assertEquals(1, byNo.path("total").asInt());
         assertEquals(applyA1, byNo.path("items").get(0).path("applyNo").asText());
-        assertEquals(0, listAs(sysAdmin, "/api/v1/device-applications", "q", "S21 用途").path("total").asInt());
+        assertEquals(0, listAs(admin, "/api/v1/device-applications", "q", "S21 用途").path("total").asInt());
 
         // 三个筛选项各自生效；分页 total 与 items 同源
-        assertEquals(3, listAs(sysAdmin, "/api/v1/device-applications", "progress", "WAIT_REVIEW").path("total").asInt());
-        assertEquals(3, listAs(sysAdmin, "/api/v1/device-applications", "reviewStatus", "PENDING").path("total").asInt());
-        assertEquals(3, listAs(sysAdmin, "/api/v1/device-applications", "executionStatus", "NOT_LENT").path("total").asInt());
-        assertEquals(0, listAs(sysAdmin, "/api/v1/device-applications", "executionStatus", "LENT").path("total").asInt());
-        assertEquals(0, listAs(sysAdmin, "/api/v1/device-applications", "progress", "BORROWED").path("total").asInt());
-        assertEquals("VALIDATION_FAILED", listAsCode(sysAdmin, "/api/v1/device-applications", "progress", "NOPE"));
+        assertEquals(3, listAs(admin, "/api/v1/device-applications", "progress", "WAIT_REVIEW").path("total").asInt());
+        assertEquals(3, listAs(admin, "/api/v1/device-applications", "reviewStatus", "PENDING").path("total").asInt());
+        assertEquals(3, listAs(admin, "/api/v1/device-applications", "executionStatus", "NOT_LENT").path("total").asInt());
+        assertEquals(0, listAs(admin, "/api/v1/device-applications", "executionStatus", "LENT").path("total").asInt());
+        assertEquals(0, listAs(admin, "/api/v1/device-applications", "progress", "BORROWED").path("total").asInt());
+        assertEquals("VALIDATION_FAILED", listAsCode(admin, "/api/v1/device-applications", "progress", "NOPE"));
 
-        JsonNode page1 = listAs(sysAdmin, "/api/v1/device-applications", "size", "1", "page", "1");
-        JsonNode page3 = listAs(sysAdmin, "/api/v1/device-applications", "size", "1", "page", "3");
+        JsonNode page1 = listAs(admin, "/api/v1/device-applications", "size", "1", "page", "1");
+        JsonNode page3 = listAs(admin, "/api/v1/device-applications", "size", "1", "page", "3");
         assertEquals(3, page1.path("total").asInt());
         assertEquals(1, page1.path("items").size());
         assertEquals(1, page3.path("items").size());
@@ -226,7 +228,7 @@ class DeviceApplyTest {
         long applyBId = idByNo(applyB);
         assertEquals(404, getApply(userA, applyBId).getResponse().getStatus());
         assertEquals(200, getApply(admin, applyBId).getResponse().getStatus());
-        assertEquals(200, getApply(sysAdmin, applyBId).getResponse().getStatus());
+        assertEquals(403, getApply(sysAdmin, applyBId).getResponse().getStatus());
         assertEquals(404, getApply(userA, idByNo(applyA2) + 999999).getResponse().getStatus());
     }
 

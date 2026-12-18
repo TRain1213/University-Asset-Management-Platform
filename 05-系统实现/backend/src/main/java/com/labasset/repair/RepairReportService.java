@@ -101,15 +101,8 @@ public class RepairReportService {
 
         Long scopeReporterId = null;
         Long scopeLabId = null;
-        if (!scope.isSystemAdmin()) {
-            if (scope.isAssetAdmin()) {
-                if (scope.labId() == null) {
-                    throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-                }
-                scopeLabId = scope.labId();
-            } else {
-                scopeReporterId = scope.userId();
-            }
+        if (!scope.isAdmin()) {
+            scopeReporterId = scope.userId();
         }
 
         long offset = (long) (page - 1) * size;
@@ -129,14 +122,8 @@ public class RepairReportService {
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "报修单不存在");
         }
-        if (!scope.isSystemAdmin()) {
-            if (scope.isAssetAdmin()) {
-                if (scope.labId() == null || !scope.labId().equals(row.getLabId())) {
-                    throw new BusinessException(ErrorCode.NOT_FOUND, "报修单不存在");
-                }
-            } else if (!scope.userId().equals(row.getReporterId())) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "报修单不存在");
-            }
+        if (!scope.isAdmin() && !scope.userId().equals(row.getReporterId())) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "报修单不存在");
         }
         return toView(row);
     }
@@ -199,7 +186,6 @@ public class RepairReportService {
 
         LocalDateTime now = LocalDateTime.now(ZoneOffset.UTC);
         DeviceRepairReport row = new DeviceRepairReport();
-        row.setReportNo(nextReportNo(now));
         row.setAssetDeviceId(deviceId);
         row.setLabId(device.getLabId());
         row.setReporterId(scope.userId());
@@ -211,15 +197,26 @@ public class RepairReportService {
         row.setStatus("REPORTED");
         row.setClosedAt(null);
 
-        int inserted;
-        try {
-            inserted = reportMapper.insert(row);
-        } catch (DuplicateKeyException e) {
-            // 同设备并发报修：uq_report_open_device 兜唯一性
-            throw new BusinessException(ErrorCode.OPEN_REPORT_EXISTS, "该设备已有未关闭的报修单");
+        String prefix = "RN-" + DAY.format(now) + "-";
+        int base = readMapper.countByPrefix(prefix) + 1;
+        int inserted = 0;
+        for (int attempt = 0; attempt < 20; attempt++) {
+            row.setReportNo(prefix + String.format("%04d", base + attempt));
+            try {
+                inserted = reportMapper.insert(row);
+                break;
+            } catch (DuplicateKeyException e) {
+                String msg = e.getMessage() == null ? "" : e.getMessage();
+                if (msg.contains("uq_report_no") || msg.contains("report_no")) {
+                    row.setId(null);
+                    continue;
+                }
+                // 同设备并发报修：uq_report_open_device 兜唯一性
+                throw new BusinessException(ErrorCode.OPEN_REPORT_EXISTS, "该设备已有未关闭的报修单");
+            }
         }
         if (inserted != 1 || row.getId() == null) {
-            throw new BusinessException(ErrorCode.INTERNAL_ERROR, "报修单写入失败");
+            throw new BusinessException(ErrorCode.STATE_CONFLICT, "当日报修单号生成冲突，请稍后重试");
         }
 
         deviceMapper.updateRestrictFlag(deviceId, 1);
@@ -355,15 +352,8 @@ public class RepairReportService {
 
         Long scopeReporterId = null;
         Long scopeLabId = null;
-        if (!scope.isSystemAdmin()) {
-            if (scope.isAssetAdmin()) {
-                if (scope.labId() == null) {
-                    throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-                }
-                scopeLabId = scope.labId();
-            } else {
-                scopeReporterId = scope.userId();
-            }
+        if (!scope.isAdmin()) {
+            scopeReporterId = scope.userId();
         }
 
         long offset = (long) (page - 1) * size;
@@ -383,14 +373,8 @@ public class RepairReportService {
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "维修记录不存在");
         }
-        if (!scope.isSystemAdmin()) {
-            if (scope.isAssetAdmin()) {
-                if (scope.labId() == null || !scope.labId().equals(row.getLabId())) {
-                    throw new BusinessException(ErrorCode.NOT_FOUND, "维修记录不存在");
-                }
-            } else if (!scope.userId().equals(row.getReporterId())) {
-                throw new BusinessException(ErrorCode.NOT_FOUND, "维修记录不存在");
-            }
+        if (!scope.isAdmin() && !scope.userId().equals(row.getReporterId())) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "维修记录不存在");
         }
         return toRecordView(row);
     }

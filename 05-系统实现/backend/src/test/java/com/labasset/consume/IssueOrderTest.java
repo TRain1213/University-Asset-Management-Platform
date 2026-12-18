@@ -248,13 +248,14 @@ class IssueOrderTest {
         assertEquals(404, getRaw(user, "/api/v1/issue-orders/" + otherOrderId).getResponse().getStatus(), "他人发放单 404");
         assertTrue(getJson(admin, "/api/v1/issue-orders").path("total").asLong() >= 2, "统一管理员看全部发放单");
         assertTrue(getJson(otherAdmin, "/api/v1/issue-orders").path("total").asLong() >= 2, "统一管理员看全部发放单");
-        assertTrue(getJson(sysadmin, "/api/v1/issue-orders").path("total").asLong() >= 2, "统一管理员看全部发放单");
+        assertEquals(403, getRaw(sysadmin, "/api/v1/issue-orders").getResponse().getStatus(), "系统管理员无权看发放单");
+        assertEquals(403, issue(sysadmin, mine, "", UUID.randomUUID().toString()).getResponse().getStatus(), "系统管理员无权办发放");
 
         assertEquals(1, getJson(admin, "/api/v1/issue-orders", "q", orderNo).path("total").asLong(), "q 按单号过滤");
         assertEquals(2, getJson(admin, "/api/v1/issue-orders", "consumableId", String.valueOf(consumableId))
                 .path("total").asLong(), "按品目过滤");
         assertEquals(422, getRaw(admin, "/api/v1/issue-orders", "size", "101").getResponse().getStatus());
-        assertEquals(409, issue(sysadmin, mine, "", UUID.randomUUID().toString()).getResponse().getStatus(), "未审核通过不能发放");
+        assertEquals(409, issue(admin, mine, "", UUID.randomUUID().toString()).getResponse().getStatus(), "未审核通过不能发放");
 
         // 单位快照与当前品目不一致（模拟主数据被改）时拒发
         long thirdApply = approvedApply(user, consumableId, 1);
@@ -264,6 +265,35 @@ class IssueOrderTest {
         assertTrue(json.readTree(mismatch.getResponse().getContentAsString()).path("data").path("message").asText()
                 .contains("单位"), "提示说清是单位不一致");
         jdbc.update("UPDATE consumable SET unit = '支' WHERE id = ?", consumableId);
+    }
+
+    @Test
+    void concurrentTwoAppliesCompetingForLimitedStockOnlyOneSucceeds() throws Exception {
+        long consumableId = newConsumable(CODE + "C2", "S35 限量耗材", "盒", "盒", 0);
+        inbound(admin, consumableId, 5);
+        long apply1 = approvedApply(user, consumableId, 4);
+        long apply2 = approvedApply(otherUser, consumableId, 4);
+
+        ExecutorService pool = Executors.newFixedThreadPool(2);
+        CountDownLatch start = new CountDownLatch(1);
+        Future<Integer> f1 = pool.submit(() -> {
+            start.await();
+            return issue(admin, apply1, "", UUID.randomUUID().toString()).getResponse().getStatus();
+        });
+        Future<Integer> f2 = pool.submit(() -> {
+            start.await();
+            return issue(otherAdmin, apply2, "", UUID.randomUUID().toString()).getResponse().getStatus();
+        });
+        start.countDown();
+        int s1 = f1.get();
+        int s2 = f2.get();
+        pool.shutdown();
+
+        int ok = (s1 == 200 ? 1 : 0) + (s2 == 200 ? 1 : 0);
+        int conflict = (s1 == 409 ? 1 : 0) + (s2 == 409 ? 1 : 0);
+        assertEquals(1, ok, "库存 5 只够一张 4 盒的申请，两单并发只能成一张");
+        assertEquals(1, conflict, "另一张应因库存不足返回 409");
+        assertEquals(1L, stock(consumableId), "剩余库存必须为 1，绝不扣成负库存");
     }
     // ---- 夹具 ----
 

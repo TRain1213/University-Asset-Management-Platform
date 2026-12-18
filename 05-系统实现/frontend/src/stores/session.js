@@ -2,12 +2,23 @@
 // status 取值：unknown（还没问过后端）/ loading / guest（401）/ authed。
 import { reactive, readonly } from 'vue'
 import { fetchMe, login as apiLogin, logout as apiLogout, saveProfile } from '../api/auth'
+import { setUnauthorizedHandler } from '../api/http'
 
 const state = reactive({
   status: 'unknown',
   user: null,
   csrfToken: '',
   error: null,
+})
+
+setUnauthorizedHandler(() => {
+  state.user = null
+  state.csrfToken = ''
+  state.status = 'guest'
+  if (typeof window !== 'undefined' && !['/login', '/register'].includes(window.location.pathname)) {
+    const redirect = encodeURIComponent(window.location.pathname + window.location.search)
+    window.location.assign('/login?redirect=' + redirect)
+  }
 })
 
 let pending = null
@@ -24,7 +35,7 @@ async function refresh() {
   } catch (error) {
     state.user = null
     state.csrfToken = ''
-    state.status = 'guest'
+    state.status = error && error.status === 401 ? 'guest' : 'unknown'
     state.error = error
     return null
   }

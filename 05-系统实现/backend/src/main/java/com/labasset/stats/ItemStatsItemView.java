@@ -8,7 +8,7 @@ import com.fasterxml.jackson.annotation.JsonInclude;
  * <p>行是按「品目」分的，单位不同就不是同一行——本设计不做跨单位换算，也不把不同单位的数量加在一起。
  */
 @JsonInclude(JsonInclude.Include.ALWAYS)
-public record ItemStatsItemView(long consumableId,
+public record ItemStatsItemView(long consumableId, String itemCode,
                                 String name,
                                 String specification,
                                 String unit,

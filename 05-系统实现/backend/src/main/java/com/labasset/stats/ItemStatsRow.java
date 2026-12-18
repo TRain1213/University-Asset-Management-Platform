@@ -9,6 +9,10 @@ package com.labasset.stats;
 public class ItemStatsRow {
 
     private Long consumableId;
+    private String itemCode;
+
+    public String getItemCode() { return itemCode; }
+    public void setItemCode(String itemCode) { this.itemCode = itemCode; }
     private String name;
     private String specification;
     private String unit;

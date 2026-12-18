@@ -161,6 +161,25 @@ public interface DeviceMapper {
     @Select(FACTS_SQL)
     DeviceFacts selectFacts(@Param("id") long id);
 
+    /**
+     * 事务锁内当前读（规避 REPEATABLE READ 旧快照导致「刚报修的设备被借出」）：
+     * 对借用表与报修表加 FOR SHARE，强制读取最新已提交记录。
+     */
+    @Select("SELECT COUNT(*) FROM asset_borrow WHERE asset_device_id = #{id} AND ended_at IS NULL FOR SHARE")
+    int countActiveBorrowsCurrent(@Param("id") long id);
+
+    @Select("SELECT COUNT(*) FROM device_repair_report WHERE asset_device_id = #{id} AND status != 'COMPLETED' FOR SHARE")
+    int countOpenReportsCurrent(@Param("id") long id);
+
+    @Select("SELECT d.restrict_flag AS restrict_flag, l.enabled AS lab_enabled, "
+            + "m.enabled AS model_enabled, c.enabled AS category_enabled "
+            + "FROM asset_device d "
+            + "JOIN sys_lab l ON l.id = d.lab_id "
+            + "JOIN sys_device_model m ON m.id = d.device_model_id "
+            + "JOIN sys_device_category c ON c.id = m.device_category_id "
+            + "WHERE d.id = #{id} FOR SHARE")
+    DeviceFacts selectFlagsCurrent(@Param("id") long id);
+
     /** 编辑/删除前先锁这一行，避免两个人同时改同一台设备的型号。 */
     @Select("SELECT id, asset_no, name, lab_id, device_model_id, serial_no, location, restrict_flag, "
             + "acquired_at, remark, created_by, created_at, updated_at FROM asset_device WHERE id = #{id} FOR UPDATE")

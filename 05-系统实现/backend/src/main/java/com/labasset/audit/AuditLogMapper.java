@@ -39,6 +39,7 @@ public interface AuditLogMapper {
             + "<if test='labId != null'> AND l.lab_id_snapshot = #{labId}</if>"
             + "<if test='resourceType != null'> AND l.object_type = #{resourceType}</if>"
             + "<if test='resourceId != null'> AND l.object_id = #{resourceId}</if>"
+            + "<if test='excludeUser'> AND l.object_type &lt;&gt; 'USER'</if>"
             + "<if test='scopeLabId != null'> AND l.object_type &lt;&gt; 'USER'"
             + " AND (l.lab_id_snapshot = #{scopeLabId} OR (l.lab_id_snapshot IS NULL"
             + " AND l.object_type IN ('DEVICE_CATEGORY', 'CONSUMABLE_CATEGORY', 'DEVICE_MODEL')))</if>"
@@ -53,6 +54,7 @@ public interface AuditLogMapper {
                            @Param("resourceType") String resourceType,
                            @Param("resourceId") Long resourceId,
                            @Param("scopeLabId") Long scopeLabId,
+                           @Param("excludeUser") boolean excludeUser,
                            @Param("offset") int offset,
                            @Param("limit") int limit);
 
@@ -63,5 +65,6 @@ public interface AuditLogMapper {
                      @Param("labId") Long labId,
                      @Param("resourceType") String resourceType,
                      @Param("resourceId") Long resourceId,
-                     @Param("scopeLabId") Long scopeLabId);
+                     @Param("scopeLabId") Long scopeLabId,
+                     @Param("excludeUser") boolean excludeUser);
 }

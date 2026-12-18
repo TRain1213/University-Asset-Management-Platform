@@ -61,7 +61,7 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
             throw new BusinessException(ErrorCode.BAD_REQUEST, "Idempotency-Key 需为 8—128 位可打印字符");
         }
         SessionContext context = AuthContext.require(request);
-        String fingerprint = fingerprint(request.getMethod(), route.get().path(), body(request));
+        String fingerprint = fingerprint(request.getMethod(), request.getRequestURI(), body(request));
         IdempotencyService.Decision decision = service.claim(
                 context.user().getId(), route.get().path(), key, fingerprint);
         switch (decision.kind()) {
@@ -127,7 +127,7 @@ public class IdempotencyInterceptor implements HandlerInterceptor {
         return "";
     }
 
-    /** 指纹 = SHA-256(方法 + 空格 + 路由模板 + 换行 + 原始请求体)，不掺入用户与时间。 */
+    /** 指纹 = SHA-256(方法 + 空格 + 实际请求路径 + 换行 + 原始请求体)，不掺入用户与时间。 */
     private String fingerprint(String method, String routePath, String body) {
         try {
             MessageDigest digest = MessageDigest.getInstance("SHA-256");

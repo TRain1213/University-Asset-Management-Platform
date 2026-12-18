@@ -7,6 +7,12 @@
 const BASE = '/api/v1'
 const DEFAULT_TIMEOUT = 8000
 
+let unauthorizedHandler = null
+
+export function setUnauthorizedHandler(fn) {
+  unauthorizedHandler = typeof fn === 'function' ? fn : null
+}
+
 export class ApiError extends Error {
   constructor({ kind, code, message, requestId = '', status = 0, fields = [] }) {
     super(message)
@@ -101,7 +107,7 @@ export async function request(path, options = {}) {
   }
 
   const data = (parsed && parsed.data) || {}
-  throw new ApiError({
+  const apiError = new ApiError({
     kind: 'server',
     code: (parsed && parsed.code) || 'HTTP_' + response.status,
     message: data.message || '请求失败',
@@ -109,6 +115,10 @@ export async function request(path, options = {}) {
     status: response.status,
     fields: Array.isArray(data.fields) ? data.fields : [],
   })
+  if (response.status === 401 && path !== '/auth/login' && path !== '/auth/me' && unauthorizedHandler) {
+    unauthorizedHandler(apiError)
+  }
+  throw apiError
 }
 
 // ---- 写操作公共头（R2-02）----

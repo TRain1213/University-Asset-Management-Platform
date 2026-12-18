@@ -32,6 +32,7 @@
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
           <button class="secondary" type="button" data-test="filter-reset" @click="resetFilters">重置</button>
+          <button class="secondary" type="button" :disabled="!items.length" data-test="export-excel" @click="exportExcel">导出本页 CSV</button>
         </div>
       </form>
 
@@ -151,6 +152,25 @@ import { listConsumableCategoryOptions } from '../api/catalog'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
 import { formatDateTime as timeText } from '../utils/format'
+import { exportToExcelCsv } from '../utils/exportCsv'
+
+function exportExcel() {
+  exportToExcelCsv(
+    '耗材台账',
+    ['耗材编号', '耗材名称', '规格', '单位', '实验室', '当前库存', '责任人', '台账备注', '维护时间'],
+    items.value.map((row) => [
+      row.consumable?.code || '',
+      row.consumable?.name || '',
+      row.consumable?.specification || '',
+      row.consumable?.unit || '',
+      row.consumable?.labName || '',
+      row.consumable?.stock ?? '',
+      row.keeper?.name || '',
+      row.remark || '',
+      row.updatedAt ? timeText(row.updatedAt) : '',
+    ]),
+  )
+}
 
 const route = useRoute()
 const {
@@ -182,10 +202,10 @@ const visibleItems = computed(() => (onlyMismatched.value
   ? items.value.filter((row) => reconcil.value[String(row.consumableId)] && reconcil.value[String(row.consumableId)].matched === false)
   : items.value))
 
-const isAssetAdmin = computed(() => session.user && (session.user.role === 'ASSET_ADMIN' || session.user.role === 'SYSTEM_ADMIN'))
+const isAssetAdmin = computed(() => session.user && session.user.role === 'ASSET_ADMIN')
 const isSystemAdmin = computed(() => false)
 const roleHint = computed(() =>
-  isAssetAdmin.value ? '资产管理员：本实验室可维护' : isSystemAdmin.value ? '系统管理员：全量只读' : '使用人员无台账权限',
+  isAssetAdmin.value ? '可维护全校实验室台账' : isSystemAdmin.value ? '系统管理员：全量只读' : '使用人员无台账权限',
 )
 
 function reconOf(row) {

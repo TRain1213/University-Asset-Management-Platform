@@ -75,10 +75,12 @@ class AuthzTest {
 
     @Test
     void roleMismatchIsForbidden() throws Exception {
-        // 合并为统一管理员后，两类管理员都能访问 /users，普通用户仍 403
+        // 三角色权限严格隔离：/users 仅 SYSTEM_ADMIN 可访问；/devices 仅 USER 与 ASSET_ADMIN 可访问
         assertEquals(403, statusOf(get("/api/v1/users"), "s11.user"));
-        assertEquals(200, statusOf(get("/api/v1/users"), "s11.admin"));
+        assertEquals(403, statusOf(get("/api/v1/users"), "s11.admin"));
         assertEquals(200, statusOf(get("/api/v1/users"), "s11.system"));
+        assertEquals(403, statusOf(get("/api/v1/devices"), "s11.system"));
+        assertEquals(200, statusOf(get("/api/v1/devices"), "s11.admin"));
     }
 
     @Test

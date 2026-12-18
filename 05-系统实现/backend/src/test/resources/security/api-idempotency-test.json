@@ -6,6 +6,11 @@
       "id": "TEST-ECHO",
       "method": "POST",
       "path": "/test/echo"
+    },
+    {
+      "id": "TEST-ECHO-ID",
+      "method": "POST",
+      "path": "/test/echo/{id}"
     }
   ]
 }

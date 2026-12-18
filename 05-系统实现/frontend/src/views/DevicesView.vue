@@ -6,7 +6,8 @@
       </div>
       <div class="topbar__right">
 <template v-if="isUser">
-          <span class="rolehint" data-test="device-selected-count">已选 {{ selected.length }} 件</span>
+          <span class="rolehint" data-test="device-selected-count">已选 {{ selected.length }} / 100 件 · 限同一实验室</span>
+          <button v-if="selected.length" type="button" class="secondary" @click="selected = []">清空选择</button>
           <button class="primary" :disabled="!selected.length" data-test="device-apply" @click="applySelected">
             申请所选设备
           </button>
@@ -86,8 +87,8 @@
             <td v-if="isUser" class="table__check">
               <input
                 type="checkbox"
-                :checked="selected.includes(String(row.id))"
-                :disabled="!row.canBorrow"
+                :checked="selected.some(item => item.id === row.id)"
+                :disabled="!row.canBorrow || (selected.length > 0 && selected[0].labId !== row.labId) || (selected.length >= 100 && !selected.some(item => item.id === row.id))"
                 :data-test="'device-pick-' + row.assetNo"
                 @change="togglePick(row)"
               />
@@ -248,7 +249,7 @@ const form = reactive({
 
 const role = computed(() => (session.user && session.user.role) || '')
 const isUser = computed(() => role.value === 'USER')
-const canWrite = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const canWrite = computed(() => role.value === 'ASSET_ADMIN')
 const labLabel = computed(() => {
   const labId = session.user && session.user.labId
   if (!labId) return ''
@@ -319,7 +320,9 @@ async function reload(target) {
       size,
     })
     applyPage(data, target)
-    selected.value = selected.value.filter((id) => data.items.some((row) => String(row.id) === id))
+    // 翻页保留其他页的选择，已失效的当前页设备取消勾选。
+    selected.value = selected.value.filter(item => !data.items.some(row =>
+      row.id === item.id && (!row.canBorrow || row.labId !== item.labId)))
   } catch (error) {
     clearRows()
     showError(error)
@@ -329,15 +332,14 @@ async function reload(target) {
 }
 
 function togglePick(row) {
-  const id = String(row.id)
-  const at = selected.value.indexOf(id)
+  const at = selected.value.findIndex(item => item.id === row.id)
   if (at >= 0) selected.value.splice(at, 1)
-  else selected.value.push(id)
+  else selected.value.push({ id: row.id, labId: row.labId })
 }
 
 function applySelected() {
   if (!selected.value.length) return
-  router.push({ path: '/device-applications', query: { deviceIds: selected.value.join(','), open: 'create' } })
+  router.push({ path: '/device-applications', query: { deviceIds: selected.value.map(item => item.id).join(','), open: 'create' } })
 }
 
 function openCreate() {
@@ -404,6 +406,7 @@ async function submitDialog() {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除设备「${row.name || row.assetNo}」吗？此操作不可撤销。`)) return
   errorText.value = ''
   actionText.value = ''
   try {

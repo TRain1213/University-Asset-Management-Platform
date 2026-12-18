@@ -105,14 +105,7 @@ public class ConsumableApplyService {
 
         Long scopeApplicantId = null;
         Long scopeLabId = null;
-        if (scope.isSystemAdmin()) {
-            // 全量只读
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室，无法查看领用申请");
-            }
-            scopeLabId = scope.labId();
-        } else {
+        if (!scope.isAdmin()) {
             scopeApplicantId = scope.userId();
         }
 
@@ -276,11 +269,8 @@ public class ConsumableApplyService {
     }
 
     private boolean visible(AccessScope scope, ConsumableApplyRow row) {
-        if (scope.isSystemAdmin()) {
+        if (scope.isAdmin()) {
             return true;
-        }
-        if (scope.isAssetAdmin()) {
-            return scope.labId() != null && scope.labId().equals(row.labId);
         }
         return scope.userId() != null && scope.userId().equals(row.applicantId);
     }

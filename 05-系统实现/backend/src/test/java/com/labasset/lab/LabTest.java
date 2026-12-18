@@ -185,12 +185,13 @@ class LabTest {
         assertEquals(200, asset.status);
 
         MvcResult list = mvc.perform(get("/api/v1/labs?size=100").cookie(new Cookie(AuthCookies.SESSION, asset.token))).andReturn();
-        assertEquals(200, list.getResponse().getStatus());
-        JsonNode items = json.readTree(list.getResponse().getContentAsString()).path("data").path("items");
-        assertTrue(items.size() >= 2, "统一管理员可查看全部实验室");
+        assertEquals(403, list.getResponse().getStatus(), "资产管理员不能访问实验室管理列表");
 
         MvcResult other = mvc.perform(get("/api/v1/labs/" + labB).cookie(new Cookie(AuthCookies.SESSION, asset.token))).andReturn();
-        assertEquals(200, other.getResponse().getStatus(), "统一管理员可查看其他实验室详情");
+        assertEquals(403, other.getResponse().getStatus(), "资产管理员不能访问实验室管理详情");
+
+        MvcResult assetOptions = mvc.perform(get("/api/v1/labs/options").cookie(new Cookie(AuthCookies.SESSION, asset.token))).andReturn();
+        assertEquals(200, assetOptions.getResponse().getStatus(), "资产管理员可使用实验室下拉选项");
 
         // 使用人员不能看维护列表（角色级 403）——S14-U4 一并验
         String user = PREFIX + "plain" + UUID.randomUUID().toString().substring(0, 4);

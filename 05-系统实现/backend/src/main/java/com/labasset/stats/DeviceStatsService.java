@@ -39,17 +39,10 @@ public class DeviceStatsService {
     }
 
     public DeviceStatsView devices(AccessScope scope, String labId, String deviceCategoryId) {
-        Long scopeLabId;
-        if (scope.isSystemAdmin()) {
-            scopeLabId = null;
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        } else {
+        if (!scope.isAdmin()) {
             throw new BusinessException(ErrorCode.FORBIDDEN, "使用人员没有设备统计权限");
         }
+        Long scopeLabId = null;
         Long labFilter = idOrNull(labId, "labId");
         Long categoryFilter = idOrNull(deviceCategoryId, "deviceCategoryId");
 

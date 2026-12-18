@@ -87,6 +87,10 @@ public interface SysUserMapper {
     @Select("SELECT COUNT(*) FROM sys_user WHERE role = #{role} AND enabled = 1")
     long countEnabledByRole(@Param("role") String role);
 
+    /** 行锁查询启用中的某角色全部 ID（按 ID 升序防死锁），用于并发下「最后一名系统管理员」保护。 */
+    @Select("SELECT id FROM sys_user WHERE role = #{role} AND enabled = 1 ORDER BY id FOR UPDATE")
+    List<Long> lockEnabledIdsByRole(@Param("role") String role);
+
     /** 删除无业务引用的人员；有引用时数据库外键会拒绝，由调用方转成 REFERENCE_EXISTS。 */
     @Delete("DELETE FROM sys_user WHERE id = #{id}")
     int deleteById(Long id);

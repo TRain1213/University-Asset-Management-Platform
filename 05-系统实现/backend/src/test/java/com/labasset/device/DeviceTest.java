@@ -268,12 +268,12 @@ class DeviceTest {
         assertEquals(404, getJsonAs(user, "/api/v1/devices/" + hiddenDevice).getResponse().getStatus());
         assertEquals(403, postJsonAs(user, "/api/v1/devices", createBody(CODE + "R4", "使用人员越权", null)).getResponse().getStatus());
 
-        // 统一管理员：全量可见且可增删改
+        // 系统管理员：不参与设备档案管理（403）
         Login sysAdmin = registerAs(PREFIX + "sys" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        assertTrue(assetNosAs(sysAdmin, "/api/v1/devices?q=" + CODE + "R&size=50").contains(CODE + "R3"));
-        assertEquals(200, getJsonAs(sysAdmin, "/api/v1/devices/" + hiddenDevice).getResponse().getStatus());
-        assertEquals(200, postJsonAs(sysAdmin, "/api/v1/devices", createBody(CODE + "R5", "统一管理员登记", null)).getResponse().getStatus());
-        assertEquals(200, deleteJsonAs(sysAdmin, "/api/v1/devices/" + ownDevice).getResponse().getStatus());
+        assertEquals(403, getJsonAs(sysAdmin, "/api/v1/devices?q=" + CODE + "R&size=50").getResponse().getStatus());
+        assertEquals(403, getJsonAs(sysAdmin, "/api/v1/devices/" + hiddenDevice).getResponse().getStatus());
+        assertEquals(403, postJsonAs(sysAdmin, "/api/v1/devices", createBody(CODE + "R5", "系统管理员越权登记", null)).getResponse().getStatus());
+        assertEquals(403, deleteJsonAs(sysAdmin, "/api/v1/devices/" + ownDevice).getResponse().getStatus());
     }
 
     // ---------- 造数 ----------

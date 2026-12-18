@@ -5,6 +5,7 @@ import com.labasset.common.BusinessException;
 import com.labasset.common.ErrorCode;
 import com.labasset.common.RequestIdFilter;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -33,5 +34,15 @@ public class IdempotencyTestController {
         Object value = request.getAttribute(RequestIdFilter.ATTRIBUTE);
         return ApiResponse.ok("test-" + count, value == null ? "unknown" : value.toString(),
                 Map.of("executions", count, "echo", body));
+    }
+
+    @PostMapping("/echo/{id}")
+    public ApiResponse<Map<String, Object>> echoById(@PathVariable String id,
+                                                     @RequestBody Map<String, Object> body,
+                                                     HttpServletRequest request) {
+        int count = EXECUTIONS.incrementAndGet();
+        Object value = request.getAttribute(RequestIdFilter.ATTRIBUTE);
+        return ApiResponse.ok("test-" + count, value == null ? "unknown" : value.toString(),
+                Map.of("executions", count, "id", id, "echo", body));
     }
 }

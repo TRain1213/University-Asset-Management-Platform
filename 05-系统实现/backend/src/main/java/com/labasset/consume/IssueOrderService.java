@@ -151,7 +151,11 @@ public class IssueOrderService {
         issueItemMapper.insert(line2);
 
         long stockAfter = stock - quantity;
-        consumableMapper.updateStock(item.getId(), stockAfter);
+        int affected = consumableMapper.deductStock(item.getId(), quantity);
+        if (affected != 1) {
+            throw new BusinessException(ErrorCode.INSUFFICIENT_STOCK,
+                    "库存不足或状态已变化，请刷新后重试");
+        }
 
         StockRecord record = new StockRecord();
         record.setConsumableId(item.getId());
@@ -196,14 +200,7 @@ public class IssueOrderService {
 
         Long scopeApplicantId = null;
         Long scopeLabId = null;
-        if (scope.isSystemAdmin()) {
-            // 全量只读
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室，无法查看发放单");
-            }
-            scopeLabId = scope.labId();
-        } else {
+        if (!scope.isAdmin()) {
             scopeApplicantId = scope.userId();
         }
 
@@ -227,11 +224,8 @@ public class IssueOrderService {
     }
 
     private boolean visible(AccessScope scope, long orderId, IssueOrderRow row) {
-        if (scope.isSystemAdmin()) {
+        if (scope.isAdmin()) {
             return true;
-        }
-        if (scope.isAssetAdmin()) {
-            return scope.labId() != null && scope.labId().equals(row.labId);
         }
         // USER：只看本人领用单（领用人就是申请人）
         return scope.userId() != null && scope.userId().equals(row.recipientId);

@@ -188,8 +188,9 @@ class BorrowReadTest {
                 "ASSET_ADMIN", otherLabId);
         assertEquals(200, getStatus(otherAdmin, "/api/v1/borrows/" + borrowId), "统一管理员可见");
         Login sys = registerAs(PREFIX + "s" + UUID.randomUUID().toString().substring(0, 4), "SYSTEM_ADMIN", null);
-        assertEquals(200, getStatus(sys, "/api/v1/borrows/" + borrowId));
-        assertEquals(3, getJson(sys, "/api/v1/borrows").path("total").asInt());
+        assertEquals(403, getStatus(sys, "/api/v1/borrows/" + borrowId));
+        assertEquals(403, getStatus(sys, "/api/v1/borrows"));
+        assertEquals(3, getJson(admin, "/api/v1/borrows").path("total").asInt());
         assertEquals(404, getStatus(admin, "/api/v1/borrows/987654321"));
     }
 

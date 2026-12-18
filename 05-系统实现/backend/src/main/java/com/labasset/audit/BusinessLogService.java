@@ -62,10 +62,11 @@ public class BusinessLogService {
         Long labFilter = parseId(labId);
         Long objectFilter = parseId(resourceId);
         String keyword = blankToNull(q);
-        Long scopeLabId = scope.isSystemAdmin() ? null : scope.labId();
+        Long scopeLabId = scope.isAdmin() ? null : scope.labId();
+        boolean excludeUser = scope.isAssetAdmin();
 
-        long total = mapper.countSearch(from, to, keyword, labFilter, type, objectFilter, scopeLabId);
-        List<BizLogRow> rows = mapper.search(from, to, keyword, labFilter, type, objectFilter, scopeLabId,
+        long total = mapper.countSearch(from, to, keyword, labFilter, type, objectFilter, scopeLabId, excludeUser);
+        List<BizLogRow> rows = mapper.search(from, to, keyword, labFilter, type, objectFilter, scopeLabId, excludeUser,
                 (safePage - 1) * safeSize, safeSize);
         List<BusinessLogView> items = new ArrayList<>(rows.size());
         for (BizLogRow row : rows) {

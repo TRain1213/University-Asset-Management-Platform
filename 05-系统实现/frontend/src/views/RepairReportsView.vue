@@ -121,8 +121,8 @@
         <h3 class="dialog__title">开始处理</h3>
         <p class="dialog__hint">报修单转为「处理中」，维修限制保持不变。</p>
         <label class="field">
-          处理备注
-          <textarea v-model.trim="form.remark" rows="3" data-test="process-remark" placeholder="例如：已送外修"></textarea>
+          处理备注（必填，最多 500 字）
+          <textarea v-model.trim="form.remark" rows="3" maxlength="500" required data-test="process-remark" placeholder="例如：已送外修"></textarea>
         </label>
         <p v-if="formError" class="banner banner--error" data-test="process-error">{{ formError }}</p>
         <div class="dialog__actions">
@@ -139,11 +139,11 @@
           <div><dt>设备</dt><dd>{{ pick.device.deviceName }}</dd></div>
           <div><dt>实验室</dt><dd>{{ pick.device.labName }}</dd></div>
           <div><dt>申报人</dt><dd>{{ pick.reporter ? pick.reporter.name : '—' }}</dd></div>
-          <div><dt>报修时间</dt><dd class="mono">{{ pick.reportedAt }}</dd></div>
+          <div><dt>报修时间</dt><dd class="mono">{{ shortTime(pick.reportedAt) }}</dd></div>
           <div><dt>状态</dt><dd>{{ STATUS_LABEL[pick.status] || pick.status }}</dd></div>
           <div><dt>维修限制</dt><dd>{{ restrictionLabel(pick) }}</dd></div>
           <div><dt>处理备注</dt><dd>{{ pick.processRemark || '—' }}</dd></div>
-          <div><dt>开始处理</dt><dd class="mono">{{ pick.processingAt || '—' }}</dd></div>
+          <div><dt>开始处理</dt><dd class="mono">{{ shortTime(pick.processingAt) }}</dd></div>
           <div><dt>故障描述</dt><dd>{{ pick.faultDescription }}</dd></div>
           <div><dt>来源归还记录</dt><dd class="mono">{{ pick.sourceReturnId || '—' }}</dd></div>
         </dl>
@@ -153,7 +153,7 @@
             <div><dt>结果</dt><dd>{{ RESULT_LABEL[pick.finalRecord.result] }}</dd></div>
             <div><dt>维修人</dt><dd>{{ pick.finalRecord.repairerName }}</dd></div>
             <div><dt>费用</dt><dd class="mono">{{ pick.finalRecord.cost }}</dd></div>
-            <div><dt>完结时间</dt><dd class="mono">{{ pick.finalRecord.completedAt }}</dd></div>
+            <div><dt>完结时间</dt><dd class="mono">{{ shortTime(pick.finalRecord.completedAt) }}</dd></div>
             <div><dt>说明</dt><dd>{{ pick.finalRecord.resultDescription }}</dd></div>
             <div><dt>记录人</dt><dd>{{ pick.finalRecord.recorder ? pick.finalRecord.recorder.name : '—' }}</dd></div>
           </dl>
@@ -210,11 +210,11 @@ const filters = reactive({ q: '', labId: '', status: '', unfinished: '' })
 
 const role = computed(() => (session.user && session.user.role) || '')
 const isUser = computed(() => role.value === 'USER')
-const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN' || role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
 const roleHint = computed(() => {
   if (isUser.value) return '只显示本人报修；新建报修在本页'
-  if (isAssetAdmin.value) return '本实验室全部报修；可开始处理，完结在「维修记录」'
-  return '全部实验室只读；不能报修或处理'
+  if (isAssetAdmin.value) return '全部实验室报修；可开始处理，完结在「维修记录」'
+  return '仅限资产管理员与使用人员访问'
 })
 
 function statusClass(status) {
@@ -228,7 +228,7 @@ function restrictionLabel(row) {
   if (row.status === 'REPORTED') return '受限（已报修）'
   if (row.status === 'PROCESSING') return '受限（处理中）'
   if (row.finalRecord && row.finalRecord.result === 'REPAIRED') return '已解除'
-  if (row.finalRecord && row.finalRecord.result === 'UNREPAIRED') return '仍受限（不修复结案）'
+  if (row.finalRecord && row.finalRecord.result === 'UNREPAIRED') return '未修复结案，设备暂停借用，暂不支持再次报修'
   return '—'
 }
 
@@ -329,6 +329,10 @@ function openStart(row) {
 }
 
 async function submitStart() {
+  if (!form.remark) {
+    formError.value = '请填写处理备注（例如：已送外修或已安排检修）'
+    return
+  }
   submitting.value = true
   formError.value = ''
   clearMessages()

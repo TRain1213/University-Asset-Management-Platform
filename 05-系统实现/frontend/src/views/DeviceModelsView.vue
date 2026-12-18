@@ -168,7 +168,7 @@ const editingId = ref(null)
 const editingCode = ref('')
 const form = reactive({ code: '', deviceCategoryId: '', name: '', manufacturer: '', specification: '' })
 
-const canWrite = computed(() => session.user && (session.user.role === 'ASSET_ADMIN' || session.user.role === 'SYSTEM_ADMIN'))
+const canWrite = computed(() => session.user && session.user.role === 'ASSET_ADMIN')
 
 onMounted(async () => {
   reload(1)
@@ -280,6 +280,7 @@ async function toggleStatus(row) {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除设备型号「${row.name || row.code}」吗？此操作不可撤销。`)) return
   errorText.value = ''
   actionText.value = ''
   try {

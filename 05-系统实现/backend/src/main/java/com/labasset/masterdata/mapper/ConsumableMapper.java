@@ -57,9 +57,18 @@ public interface ConsumableMapper {
     @Delete("DELETE FROM consumable WHERE id = #{id}")
     int deleteById(@Param("id") long id);
     /**
-     * 写入库存余额（S33 起由入库/发放事务调用）。改库存一律先锁品目行、在事务内算好 before/after 再写，
-     * 不在这里做加减，避免调用方漏掉溢出与流水一致性。
+     * 条件扣减库存（发放事务调用）：在 WHERE 子句校验 stock >= quantity 并返回影响行数，
+     * 避免先查后无条件覆写导致负库存或并发超发。
      */
+    @Update("UPDATE consumable SET stock = stock - #{quantity}, updated_at = CURRENT_TIMESTAMP(6) "
+            + "WHERE id = #{id} AND stock >= #{quantity}")
+    int deductStock(@Param("id") long id, @Param("quantity") long quantity);
+
+    /** 条件增加库存（入库事务调用）：原子累加并返回影响行数。 */
+    @Update("UPDATE consumable SET stock = stock + #{quantity}, updated_at = CURRENT_TIMESTAMP(6) WHERE id = #{id}")
+    int addStock(@Param("id") long id, @Param("quantity") long quantity);
+
+    /** 兼容保留：直接写入库存余额。 */
     @Update("UPDATE consumable SET stock = #{stock}, updated_at = CURRENT_TIMESTAMP(6) WHERE id = #{id}")
     int updateStock(@Param("id") long id, @Param("stock") long stock);
 }

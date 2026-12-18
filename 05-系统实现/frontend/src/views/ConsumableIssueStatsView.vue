@@ -53,8 +53,19 @@
 
       <div class="summary" data-test="stats-issue-summary">
         共 <strong data-test="stats-issue-rows">{{ rows.length }}</strong> 个品目
-        · 本页明细 <strong data-test="stats-issue-detail-rows">{{ detailRowSum }}</strong> 条
+        · 发放明细 <strong data-test="stats-issue-detail-rows">{{ detailRowSum }}</strong> 条
         <span class="muted">· 口径：{{ rangeText }}</span>
+      </div>
+
+      <div v-if="rows.length" class="chart" data-test="stats-issue-chart">
+        <p class="muted">前 8 个品目，条形长度仅在同一单位内比较</p>
+        <div v-for="row in rows.slice(0, 8)" :key="'bar-' + row.consumableId" class="chart__row">
+          <span class="chart__label" :title="row.name">{{ row.name }}</span>
+          <div class="chart__track">
+            <div class="chart__fill" :style="{ width: issuePercent(row) + '%' }"></div>
+          </div>
+          <span class="chart__val">{{ row.issuedQuantity }} {{ row.unit }}</span>
+        </div>
       </div>
 
       <table class="table" data-test="stats-issue-table">
@@ -73,7 +84,7 @@
         </thead>
         <tbody>
           <tr v-for="row in rows" :key="row.consumableId" :data-test="'stats-issue-row-' + row.consumableId">
-            <td>{{ codeOf(row) }}</td>
+            <td>{{ row.itemCode }}</td>
             <td data-test="stats-issue-name">{{ row.name }}</td>
             <td>{{ row.specification || '—' }}</td>
             <td data-test="stats-issue-unit">{{ row.unit }}</td>
@@ -109,7 +120,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { getItemStats } from '../api/stats'
-import { listConsumables } from '../api/consumables'
+
 import { listConsumableCategoryOptions } from '../api/catalog'
 import { listLabOptions } from '../api/labs'
 import { describeError } from '../api/errors'
@@ -124,12 +135,18 @@ const requestId = ref('')
 const rangeHint = ref('')
 const labOptions = ref([])
 const categoryOptions = ref([])
-const codeById = ref({})
+
 
 const filters = reactive({ labId: '', categoryId: '', q: '', startAt: '', endAt: '' })
 const role = computed(() => (session.user && session.user.role) || '')
-const scopeHint = computed(() => '管理员全量')
+const scopeHint = computed(() => '资产管理员：全校领用统计')
 const detailRowSum = computed(() => rows.value.reduce((sum, row) => sum + (row.detailRowCount || 0), 0))
+function issuePercent(row) {
+  const quantities = rows.value.slice(0, 8)
+    .filter(item => item.unit === row.unit)
+    .map(item => Number(item.issuedQuantity))
+  return Math.round(100 * row.issuedQuantity / Math.max(1, ...quantities))
+}
 const rangeText = computed(() => {
   if (!filters.startAt || !filters.endAt) return '未指定区间'
   return `${toLocalText(filters.startAt)} 至 ${toLocalText(filters.endAt)}（左闭右开）`
@@ -160,26 +177,6 @@ async function loadCategoryOptions() {
   }
 }
 
-/** 品目编号不在统计投影里（契约只给 id 与名称），按 id 精确回查一次补上编号。 */
-async function fillCodes(list) {
-  const missing = list.filter((row) => !codeById.value[row.consumableId])
-  await Promise.all(
-    missing.map(async (row) => {
-      try {
-        const { data } = await listConsumables({ page: 1, size: 1, consumableId: row.consumableId })
-        const hit = (data.items || [])[0]
-        if (hit) codeById.value[row.consumableId] = hit.code
-      } catch (error) {
-        // 回查失败就不显示编号，不编一个出来
-      }
-    }),
-  )
-}
-
-function codeOf(row) {
-  return codeById.value[row.consumableId] || '—'
-}
-
 function toLocalText(value) {
   return String(value).replace('T', ' ')
 }
@@ -200,12 +197,14 @@ function resetFilters() {
   thisMonth()
 }
 
+let querySequence = 0
 async function reload() {
+  const current = ++querySequence
   errorText.value = ''
   rangeHint.value = ''
   if (!filters.startAt || !filters.endAt) {
     rows.value = []
-    rangeHint.value = '区间必填成对：起止都选上再统计（后端缺一个就是参数错误）'
+    rangeHint.value = '请选择统计的开始时间和结束时间。'
     return
   }
   const start = new Date(filters.startAt)
@@ -221,11 +220,11 @@ async function reload() {
       endAt: end.toISOString(),
       labId: filters.labId,
       categoryId: filters.categoryId,
-      consumableId: filters.q,
+      itemCode: filters.q,
     })
-    rows.value = data.rows || []
-    await fillCodes(rows.value)
+    if (current === querySequence) rows.value = data.rows || []
   } catch (error) {
+    if (current !== querySequence) return
     rows.value = []
     const info = describeError(error)
     errorText.value = info.message
@@ -234,3 +233,114 @@ async function reload() {
   }
 }
 </script>
+
+<style scoped>
+.chart {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 18px;
+  margin-bottom: 14px;
+  display: grid;
+  gap: 8px;
+}
+.chart__row {
+  display: grid;
+  grid-template-columns: 140px 1fr 90px;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__track {
+  height: 10px;
+  background: var(--bg-subtle, #eef2f6);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.chart__fill {
+  height: 100%;
+  background: #2563eb;
+  border-radius: 999px;
+  transition: width 0.25s ease;
+}
+.chart__val {
+  text-align: right;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 质感优化：汇总条与横向条形图 ---- */
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 6px;
+  padding: 14px 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: none;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.summary strong {
+  margin: 0 2px;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+}
+.summary .muted {
+  margin-left: 6px;
+  font-size: 12px;
+}
+.chart {
+  margin-bottom: 0;
+  padding: 16px 20px;
+  gap: 12px;
+  box-shadow: none;
+}
+.chart__row {
+  gap: 14px;
+  min-height: 22px;
+  font-size: 13px;
+}
+.chart__label {
+  color: var(--ink-2);
+  font-weight: 500;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chart__track {
+  height: 8px;
+  background: #eef2f6;
+  border-radius: 4px;
+}
+.chart__fill {
+  min-width: 2px;
+  border-radius: 4px;
+}
+.chart__val {
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 12.5px;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}.chart__row {
+  grid-template-columns: 150px 1fr 96px;
+}
+.chart__fill {
+  background: var(--accent);
+}
+</style>

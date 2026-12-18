@@ -33,11 +33,8 @@ public class HomeStatsService {
         boolean userVisibleOnly = false;
         Long applicantId = null;
 
-        if (scope.isSystemAdmin()) {
+        if (scope.isAdmin()) {
             scopeLabel = "ALL";
-        } else if (scope.isAssetAdmin()) {
-            scopeLabel = "LAB";
-            scopeLabId = scope.labId();
         } else {
             scopeLabel = "PUBLIC_AND_OWN";
             userVisibleOnly = true;

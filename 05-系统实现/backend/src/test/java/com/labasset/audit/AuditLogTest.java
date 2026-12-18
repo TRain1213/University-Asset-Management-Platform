@@ -167,7 +167,7 @@ class AuditLogTest {
         assertEquals("USER_CREATED", item.path("action").asText());
         assertEquals(String.valueOf(targetId), item.path("resourceId").asText());
         assertTrue(item.path("summary").asText().contains("S17 留痕乙"));
-        assertNotNull(item.path("actor").path("name").asText());
+        assertFalse(item.path("actor").path("name").asText().isBlank(), "操作人姓名不应为空");
         assertTrue(item.path("eventAt").asText().endsWith("Z"));
         // 投影里不能有 before/after
         assertFalse(item.has("before"), "投影不该带 before");
@@ -210,8 +210,8 @@ class AuditLogTest {
                 .cookie(new Cookie(AuthCookies.SESSION, assetLogin.token))).andReturn();
         assertEquals(200, asAssetUsers.getResponse().getStatus(), asAssetUsers.getResponse().getContentAsString());
         long assetUserEvents = json.readTree(asAssetUsers.getResponse().getContentAsString()).path("data").path("total").asLong();
-        assertTrue(assetUserEvents >= 1, "统一管理员可查看人员/权限事件");
-        assertTrue(assetTotal >= assetUserEvents, "可见总数不小于其中的人员事件数");
+        assertEquals(0L, assetUserEvents, "资产管理员不可查看人员/权限事件");
+        assertTrue(systemTotal > assetTotal, "系统管理员能看到人员事件，因此总数应严格大于资产管理员");
 
         // 使用人员无权
         String plain = PREFIX + "plain" + UUID.randomUUID().toString().substring(0, 4);

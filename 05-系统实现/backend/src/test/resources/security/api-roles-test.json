@@ -12,6 +12,16 @@
       ]
     },
     {
+      "id": "TEST-ECHO-ID",
+      "method": "POST",
+      "path": "/test/echo/{id}",
+      "roles": [
+        "USER",
+        "ASSET_ADMIN",
+        "SYSTEM_ADMIN"
+      ]
+    },
+    {
       "id": "API-001",
       "method": "POST",
       "path": "/auth/login",

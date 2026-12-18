@@ -32,6 +32,7 @@
         <div class="filters__actions">
           <button class="primary" type="submit" data-test="filter-submit">查询</button>
           <button class="secondary" type="button" data-test="filter-reset" @click="resetFilters">重置</button>
+          <button class="secondary" type="button" :disabled="!items.length" data-test="export-excel" @click="exportExcel">导出本页 CSV</button>
         </div>
       </form>
 
@@ -138,6 +139,25 @@ import { listDeviceCategoryOptions } from '../api/catalog'
 import { session } from '../stores/session'
 import { useListPage } from '../composables/useListPage'
 import { formatDateTime as timeText } from '../utils/format'
+import { exportToExcelCsv } from '../utils/exportCsv'
+
+function exportExcel() {
+  exportToExcelCsv(
+    '设备台账',
+    ['设备编号', '设备名称', '实验室', '设备类别', '保管位置', '当前状态', '责任人', '台账备注', '维护时间'],
+    items.value.map((row) => [
+      row.device?.assetNo || '',
+      row.device?.name || '',
+      row.device?.labName || '',
+      row.device?.categoryName || '',
+      row.device?.storageLocation || '',
+      row.device?.displayStatus || '',
+      row.keeper?.name || '',
+      row.remark || '',
+      row.updatedAt ? timeText(row.updatedAt) : '',
+    ]),
+  )
+}
 
 const route = useRoute()
 const {
@@ -163,10 +183,10 @@ const formError = ref('')
 const formCode = ref('')
 const saving = ref(false)
 
-const isAssetAdmin = computed(() => session.user && (session.user.role === 'ASSET_ADMIN' || session.user.role === 'SYSTEM_ADMIN'))
+const isAssetAdmin = computed(() => session.user && session.user.role === 'ASSET_ADMIN')
 const isSystemAdmin = computed(() => false)
 const roleHint = computed(() =>
-  isAssetAdmin.value ? '资产管理员：本实验室可维护' : isSystemAdmin.value ? '系统管理员：全量只读' : '使用人员无台账权限',
+  isAssetAdmin.value ? '可维护全校实验室台账' : isSystemAdmin.value ? '系统管理员：全量只读' : '使用人员无台账权限',
 )
 
 const STATUS_LABELS = {

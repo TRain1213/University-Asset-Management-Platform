@@ -159,7 +159,7 @@ const form = reactive({ code: '', name: '', location: '', responsibleUserId: '',
 
 const route = useRoute()
 const router = useRouter()
-const canWrite = computed(() => session.user && (session.user.role === 'SYSTEM_ADMIN' || session.user.role === 'ASSET_ADMIN'))
+const canWrite = computed(() => session.user && session.user.role === 'SYSTEM_ADMIN')
 
 watch(
   () => route.query.create,
@@ -287,6 +287,7 @@ async function toggleStatus(row) {
 }
 
 async function remove(row) {
+  if (!window.confirm(`确定要删除实验室「${row.name || row.code}」吗？此操作不可撤销。`)) return
   errorText.value = ''
   actionText.value = ''
   try {

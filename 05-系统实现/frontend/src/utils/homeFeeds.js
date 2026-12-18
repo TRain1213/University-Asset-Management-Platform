@@ -288,7 +288,10 @@ export const HOME_FEEDS = {
 }
 
 export function feedKeysForRole(role) {
-  if (role === 'SYSTEM_ADMIN' || role === 'ASSET_ADMIN') {
+  if (role === 'SYSTEM_ADMIN') {
+    return ['recentLogs', 'myHistory']
+  }
+  if (role === 'ASSET_ADMIN') {
     return ['deviceApplyPending', 'consumableApplyPending', 'returnPending', 'openRepair', 'recentStock', 'recentLogs']
   }
   return ['myApplies', 'myBorrows', 'myConsumableApplies', 'myRepairs', 'myHistory']

@@ -8,8 +8,11 @@
     </div>
 
     <div class="content">
-      <!-- 管理员首页（统一合并系统管理员与资产管理员） -->
-      <template v-if="isAdmin">
+      <!-- 系统管理员首页（账号、角色与实验室基础数据管理） -->
+      <template v-if="isSystemAdmin">
+        <p class="banner" style="margin-bottom: 16px;">
+          管理人员账号、角色和实验室。已有业务记录的人员请使用停用功能。
+        </p>
         <div class="cards">
           <div class="card card--teal" data-test="home-card-users">
             <span class="card__label">有效人员数</span>
@@ -20,6 +23,24 @@
             <span class="card__label">有效实验室数</span>
             <span class="card__value" data-test="home-lab-count">{{ number('labs') }}</span>
             <button v-if="failed('labs')" class="link" data-test="home-retry-labs" @click="load('labs')">加载失败，重试</button>
+          </div>
+        </div>
+        <div class="actions">
+          <router-link class="primary" to="/users" data-test="home-go-users">人员管理</router-link>
+          <router-link class="primary" to="/labs" data-test="home-go-labs">实验室管理</router-link>
+          <router-link class="secondary" to="/history" data-test="home-go-history">本人历史</router-link>
+        </div>
+      </template>
+
+      <!-- 资产管理员首页（全校实验室设备、耗材、审核与台账） -->
+      <template v-else-if="isAssetAdmin">
+        <p class="banner" style="margin-bottom: 16px;">
+          管理全校实验室的设备与耗材。审核通过后，还需分别办理设备借出或耗材发放。
+        </p>
+        <div class="cards">
+          <div class="card card--teal" data-test="home-card-devices">
+            <span class="card__label">在册设备数</span>
+            <span class="card__value" data-test="home-device-count">{{ number('stats', 'deviceCount') }}</span>
           </div>
           <div class="card card--amber">
             <span class="card__label">待确认归还件数</span>
@@ -41,8 +62,6 @@
           <router-link class="primary" :to="{ path: '/consumable-applications', query: { reviewStatus: 'PENDING' } }" data-test="home-go-pending-consumable">耗材待审核</router-link>
           <router-link class="secondary" :to="{ path: '/device-returns', query: { status: 'PENDING' } }" data-test="home-go-returns">归还待确认</router-link>
           <router-link class="secondary" :to="{ path: '/repair-reports', query: { unfinished: '1' } }" data-test="home-go-repairs">报修处理</router-link>
-          <router-link class="secondary" to="/users" data-test="home-go-users">人员管理</router-link>
-          <router-link class="secondary" to="/labs" data-test="home-go-labs">实验室管理</router-link>
           <router-link class="secondary" :to="{ path: '/consumables', query: { warningState: 'LOW' } }" data-test="home-go-warnings">查看库存预警</router-link>
           <router-link class="secondary" to="/statistics/devices" data-test="home-go-stats">查看设备统计</router-link>
         </div>
@@ -89,7 +108,7 @@
           </thead>
           <tbody>
             <tr v-for="(record, index) in value('records', 'items', [])" :key="record.eventId" :data-test="'home-record-row-' + index">
-              <td>{{ record.recordType }}</td>
+              <td>{{ recordTypeText(record.recordType) }}</td>
               <td>{{ record.documentNo || record.sourceLabelSnapshot || '—' }}</td>
               <td>{{ record.displayState || '—' }}</td>
               <td>{{ shortTime(record.eventAt) }}</td>
@@ -101,11 +120,12 @@
         </table>
       </template>
 
-      <h3 class="section">{{ lowSectionTitle }}</h3>
-      <p v-if="failed('low')" class="banner banner--error" data-test="home-low-error">
-        预警列表加载失败
-        <button class="link" data-test="home-retry-low" @click="load('low')">重试</button>
-      </p>
+      <template v-if="!isSystemAdmin">
+        <h3 class="section">{{ lowSectionTitle }}</h3>
+        <p v-if="failed('low')" class="banner banner--error" data-test="home-low-error">
+          预警列表加载失败
+          <button class="link" data-test="home-retry-low" @click="load('low')">重试</button>
+        </p>
       <template v-else>
         <p class="summary" data-test="home-low-summary">
           低于阈值 <strong>{{ value('low', 'page', null) ? value('low', 'total', 0) : 0 }}</strong> 个品目
@@ -138,6 +158,7 @@
             </tr>
           </tbody>
         </table>
+      </template>
       </template>
 
       <section class="dash" data-test="home-dash">
@@ -196,12 +217,18 @@ import {
   listMyLab,
   listMyRecords,
 } from '../api/home'
+import { recordTypeText } from '../utils/format'
 
 const role = computed(() => (session.user && session.user.role) || '')
-const isAdmin = computed(() => role.value === 'SYSTEM_ADMIN' || role.value === 'ASSET_ADMIN')
-const roleLabel = computed(() => (isAdmin.value ? '管理员' : '使用人员'))
-const title = computed(() => (isAdmin.value ? '管理员首页' : '使用人员首页'))
-const lowSectionTitle = computed(() => (isAdmin.value ? '库存预警列表' : '全校有效实验室库存预警'))
+const isSystemAdmin = computed(() => role.value === 'SYSTEM_ADMIN')
+const isAssetAdmin = computed(() => role.value === 'ASSET_ADMIN')
+const roleLabel = computed(() =>
+  isSystemAdmin.value ? '系统管理员' : isAssetAdmin.value ? '资产管理员' : '使用人员',
+)
+const title = computed(() =>
+  isSystemAdmin.value ? '系统管理员首页' : isAssetAdmin.value ? '资产管理员首页' : '使用人员首页',
+)
+const lowSectionTitle = computed(() => (isAssetAdmin.value ? '库存预警列表' : '全校有效实验室库存预警'))
 
 // 每个区块各自加载：失败就显示重试，绝不用 0 冒充结果
 const blocks = reactive({})
@@ -271,14 +298,17 @@ const feedOf = (key) => feeds[key] || { state: 'idle', items: [], total: 0, erro
 
 onMounted(() => {
   feedKeysForRole(role.value).forEach(loadFeed)
-  load('stats')
-  load('low')
-  if (isAdmin.value) {
+  if (isSystemAdmin.value) {
     load('users')
     load('labs')
+  } else if (isAssetAdmin.value) {
+    load('stats')
+    load('low')
     load('returns')
     load('repairs')
   } else {
+    load('stats')
+    load('low')
     load('borrows')
     load('records')
   }
@@ -522,5 +552,112 @@ onMounted(() => {
   border: 1px solid var(--ok-border);
   border-radius: 999px;
   white-space: nowrap;
+}
+/* ---- 质感优化：指标突出与区块层次 ---- */
+.cards {
+  gap: 16px;
+}
+
+.card {
+  border-top: 1px solid var(--line);
+  box-shadow: none;
+  padding: 18px 20px 16px;
+  gap: 8px;
+}
+
+.card::before {
+  content: "";
+  position: absolute;
+  left: 20px;
+  top: 0;
+  width: 24px;
+  height: 2px;
+  border-radius: 0 0 2px 2px;
+  background: var(--accent);
+}
+
+.card--blue::before { background: #2563eb; }
+.card--amber::before { background: #d97706; }
+.card--red::before { background: #dc2626; }
+
+.card:hover {
+  border-color: var(--line-strong);
+  box-shadow: none;
+}
+
+.card__label {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.card__value {
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.card__hint {
+  margin-top: -2px;
+}
+
+.actions {
+  gap: 8px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.section,
+.dash__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 -6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.section::before,
+.dash__title::before {
+  content: "";
+  width: 3px;
+  height: 13px;
+  border-radius: 2px;
+  background: var(--accent);
+}
+
+.dash {
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.dash__title {
+  margin: 0;
+}
+
+.dash__grid {
+  gap: 16px;
+}
+
+.feed {
+  box-shadow: none;
+}
+
+.feed__head {
+  background: var(--surface);
+  padding: 12px 16px;
+}
+
+.feed__row {
+  padding: 10px 16px;
+  border-bottom-color: #edf1f5;
+}
+
+.feed__more {
+  background: transparent;
+}
+
+.feed__more:hover {
+  background: var(--accent-soft);
 }
 </style>

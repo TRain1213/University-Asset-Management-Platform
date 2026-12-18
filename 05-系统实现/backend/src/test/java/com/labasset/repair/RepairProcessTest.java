@@ -259,7 +259,7 @@ class RepairProcessTest {
 
         assertEquals(1, getJson(user, "/api/v1/repair-records").path("total").asInt());
         assertEquals(2, getJson(admin, "/api/v1/repair-records").path("total").asInt());
-        assertEquals(2, getJson(system, "/api/v1/repair-records").path("total").asInt());
+        assertEquals(403, mvc.perform(get("/api/v1/repair-records").cookie(new Cookie(AuthCookies.SESSION, system.token))).andReturn().getResponse().getStatus());
         assertEquals(2, getJson(otherAdmin, "/api/v1/repair-records").path("total").asInt());
 
         long otherRecordId = jdbc.queryForObject(

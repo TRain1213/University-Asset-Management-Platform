@@ -65,7 +65,7 @@ public interface StatsMapper {
      * 按品目汇总区间内的实发数量。分组带上规格与单位——不同单位不混加，这是本步最硬的一条口径。
      */
     @Select("""
-            <script>SELECT c.id AS consumable_id, c.name, c.specification, c.unit,
+            <script>SELECT c.id AS consumable_id, c.item_code, c.name, c.specification, c.unit,
                            c.lab_id, l.name AS lab_name_snapshot,
                            c.consumable_category_id AS category_id, cc.name AS category_name_snapshot,
                            c.stock AS current_stock,
@@ -81,7 +81,8 @@ public interface StatsMapper {
             <if test="labId != null"> AND o.lab_id = #{labId} </if>
             <if test="consumableId != null"> AND c.id = #{consumableId} </if>
             <if test="categoryId != null"> AND c.consumable_category_id = #{categoryId} </if>
-            GROUP BY c.id, c.name, c.specification, c.unit, c.lab_id, l.name,
+            <if test="itemCode != null"> AND c.item_code = #{itemCode} </if>
+            GROUP BY c.id, c.item_code, c.name, c.specification, c.unit, c.lab_id, l.name,
                      c.consumable_category_id, cc.name, c.stock
             ORDER BY issued_quantity DESC, c.id
             </script>""")
@@ -90,5 +91,6 @@ public interface StatsMapper {
                                  @Param("scopeLabId") Long scopeLabId,
                                  @Param("labId") Long labId,
                                  @Param("consumableId") Long consumableId,
+                                 @Param("itemCode") String itemCode,
                                  @Param("categoryId") Long categoryId);
 }

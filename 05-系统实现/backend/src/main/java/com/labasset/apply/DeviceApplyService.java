@@ -137,7 +137,7 @@ public class DeviceApplyService {
             if (device == null) {
                 throw new BusinessException(ErrorCode.NOT_FOUND, "设备不存在");
             }
-            DeviceAvailability availability = deviceService.availability(deviceId);
+            DeviceAvailability availability = deviceService.availabilityCurrentRead(deviceId);
             if (!availability.canBorrow()) {
                 throw new BusinessException(ErrorCode.DEVICE_UNAVAILABLE,
                         "设备 " + device.getAssetNo() + " 当前不可借用，请刷新后重选");
@@ -184,15 +184,15 @@ public class DeviceApplyService {
      */
     private void insertWithGeneratedNo(DeviceApply header, LocalDateTime submittedAt) {
         String prefix = "DA-" + submittedAt.format(DAY) + "-";
+        int used = readMapper.countByPrefix(prefix);
         for (int attempt = 1; attempt <= APPLY_NO_ATTEMPTS; attempt++) {
-            int used = readMapper.countByPrefix(prefix);
-            String applyNo = prefix + String.format("%04d", used + 1);
+            String applyNo = prefix + String.format("%04d", used + attempt);
             header.setApplyNo(applyNo);
             try {
                 headerMapper.insert(header);
                 return;
             } catch (DuplicateKeyException e) {
-                // 号被抢了：下一轮重取；次数用尽还是要失败，不能静默丢单
+                header.setId(null);
             }
         }
         throw new BusinessException(ErrorCode.STATE_CONFLICT, "申请单号生成冲突，请重试");
@@ -330,7 +330,7 @@ public class DeviceApplyService {
             if (device == null) {
                 throw new BusinessException(ErrorCode.NOT_FOUND, "设备不存在");
             }
-            DeviceAvailability availability = deviceService.availability(item.getAssetDeviceId());
+            DeviceAvailability availability = deviceService.availabilityCurrentRead(item.getAssetDeviceId());
             if (!availability.canBorrow()) {
                 throw new BusinessException(ErrorCode.DEVICE_UNAVAILABLE,
                         "设备 " + device.getAssetNo() + " 当前不可借用（有未结束借用或维修限制），整单未借出");
@@ -377,11 +377,6 @@ public class DeviceApplyService {
         Long scopeLabId = null;
         if (scope.role() == Role.USER) {
             scopeApplicantId = scope.userId();
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "资产管理员未绑定实验室");
-            }
-            scopeLabId = scope.labId();
         }
 
         String keyword = blankToNull(query.q());
@@ -422,12 +417,10 @@ public class DeviceApplyService {
     }
 
     private void requireVisible(AccessScope scope, DeviceApplyRow row) {
-        if (scope.isSystemAdmin()) {
+        if (scope.isAdmin()) {
             return;
         }
-        boolean visible = scope.role() == Role.USER
-                ? scope.userId() != null && scope.userId().equals(row.getApplicantId())
-                : scope.labId() != null && scope.labId().equals(row.getLabId());
+        boolean visible = scope.userId() != null && scope.userId().equals(row.getApplicantId());
         if (!visible) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "申请单不存在");
         }

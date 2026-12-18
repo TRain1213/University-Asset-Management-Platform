@@ -69,17 +69,7 @@ public class DeviceService {
         int s = Math.min(Math.max(size, 1), MAX_SIZE);
 
         boolean userVisibleOnly = scope.role() == Role.USER;
-        Long scopeLabId;
-        if (scope.isSystemAdmin()) {
-            scopeLabId = null;
-        } else if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "当前账号没有绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        } else {
-            scopeLabId = null;
-        }
+        Long scopeLabId = null;
 
         String keyword = blankToNull(query.q());
         Long labId = parseId(query.labId(), "labId");
@@ -98,15 +88,8 @@ public class DeviceService {
 
     @Transactional(readOnly = true)
     public DeviceView get(AccessScope scope, long deviceId) {
-        // 使用人员看的是「启用实验室的公开目录」，本来就不绑实验室；绑实验室的是资产管理员。
         boolean userVisibleOnly = scope.role() == Role.USER;
         Long scopeLabId = null;
-        if (scope.isAssetAdmin()) {
-            if (scope.labId() == null) {
-                throw new BusinessException(ErrorCode.FORBIDDEN, "当前账号没有绑定实验室");
-            }
-            scopeLabId = scope.labId();
-        }
         DeviceRow row = deviceMapper.findVisible(deviceId, scopeLabId, userVisibleOnly);
         if (row == null) {
             throw new BusinessException(ErrorCode.NOT_FOUND, "设备不存在");
@@ -218,6 +201,26 @@ public class DeviceService {
             throw new BusinessException(ErrorCode.NOT_FOUND, "设备不存在");
         }
         return DeviceAvailability.of(facts);
+    }
+
+    /**
+     * 事务锁内当前读（规避 REPEATABLE READ 旧快照导致并发报修与借出竞争）：
+     * 在已持有设备/实验室行锁后调用，对借用与报修事实表做 FOR SHARE 当前读。
+     */
+    public DeviceAvailability availabilityCurrentRead(long deviceId) {
+        DeviceFacts flags = deviceMapper.selectFlagsCurrent(deviceId);
+        if (flags == null) {
+            throw new BusinessException(ErrorCode.NOT_FOUND, "设备不存在");
+        }
+        DeviceFacts current = new DeviceFacts();
+        current.setActiveBorrows(deviceMapper.countActiveBorrowsCurrent(deviceId));
+        current.setPendingReturns(0);
+        current.setOpenReports(deviceMapper.countOpenReportsCurrent(deviceId));
+        current.setRestrictFlag(flags.getRestrictFlag());
+        current.setLabEnabled(flags.getLabEnabled());
+        current.setModelEnabled(flags.getModelEnabled());
+        current.setCategoryEnabled(flags.getCategoryEnabled());
+        return DeviceAvailability.of(current);
     }
 
     /** 借出前的前置判定：不可借一律 409，提示里不透露具体是哪一项不满足。 */
